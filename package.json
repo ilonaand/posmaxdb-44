@@ -1,0 +1,52 @@
+{
+  "name": "@local/model-cd0ceeec0307c2c64e2d5cdc913a3e5d",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./methods/contracts": {
+      "types": "./dist/code/generated/entity-methods.contracts.d.ts",
+      "default": "./dist/code/generated/entity-methods.contracts.js"
+    },
+    "./methods/client": {
+      "types": "./dist/code/generated/entity-methods.client.d.ts",
+      "default": "./dist/code/generated/entity-methods.client.js"
+    },
+    "./methods/server": {
+      "types": "./dist/code/generated/entity-methods.server.d.ts",
+      "default": "./dist/code/generated/entity-methods.server.js"
+    },
+    "./methods.json": "./dist/methods.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./data-model.json": "./dist/data-model.json"
+  },
+  "files": [
+    "src",
+    "dist",
+    "er",
+    "extensions",
+    "model.manifest.yaml",
+    "model.imports.yaml",
+    "doc/spec",
+    "doc/decisions",
+    "README.md",
+    "vendor"
+  ],
+  "dependencies": {
+    "@gdmn/db-er": "0.0.0",
+    "zod": "4.6.7",
+    "server-only": "0.0.1"
+  },
+  "scripts": {
+    "build": "data-model-tools build",
+    "check": "data-model-tools build"
+  },
+  "devDependencies": {
+    "@gdmn/data-model-tools": "0.1.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+!vendor/*.tgz
+.env*
+/src/generated/entity-methods.*
+/src/generated/entity-documents.ts
