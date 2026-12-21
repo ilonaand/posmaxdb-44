@@ -1,0 +1,19 @@
+target: sys-ref:Unit
+collection: Unit
+attributes:
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+invariants: []

@@ -1,0 +1,49 @@
+target: sys-ref:Organization
+collection: Contact
+attributes:
+  posTaxMode:
+    type: string
+    required: false
+    unique: false
+    label: Налоговый режим для кассовых операций
+    description: Налоговый режим для кассовых операций
+  defaultCurrencyId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Currency
+    referenceType: many-to-one
+    label: Валюта по умолчанию
+    description: "Валюта по умолчанию (поле для отображения: alphabeticCode)"
+    displayedFields:
+      - field: alphabeticCode
+  receiptFooterTemplate:
+    type: string
+    required: false
+    unique: false
+    label: Шаблон подвала чека
+    description: Шаблон подвала чека
+  eReceiptSender:
+    type: object
+    required: false
+    unique: false
+    label: Параметры отправки e-receipt
+    description: Параметры отправки e-receipt (структура
+      sys-ref:Organization.eReceiptSender)
+    of:
+      emailFrom:
+        type: string
+        required: false
+        unique: false
+        label: Email отправителя e-receipt
+        description: Email отправителя e-receipt
+      smsSender:
+        type: string
+        required: false
+        unique: false
+        label: Имя отправителя SMS для e-receipt
+        description: Имя отправителя SMS для e-receipt
+indexes:
+  - fields:
+      defaultCurrencyId: 1
+invariants: []

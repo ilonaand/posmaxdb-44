@@ -1,0 +1,145 @@
+parent: sys:BaseEntity
+namespace: pos
+name: device
+description: Реестр конкретных устройств (сканеры, принтеры, дисплеи, весы и
+  т.д.), привязанных к терминалам.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал, к которому привязано устройство
+    description: "Терминал, к которому привязано устройство (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование устройства
+    description: Наименование устройства (макс. 200)
+  type:
+    type: string
+    required: true
+    enum:
+      - fiscalRegister
+      - paymentTerminal
+      - scanner
+      - printer
+      - display
+      - scale
+    unique: false
+    label: Тип устройства
+    description: 'Тип устройства (enum: "fiscalRegister", "paymentTerminal",
+      "scanner", "printer", "display", "scale")'
+  roleCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Роль устройства внутри терминала
+    description: Роль устройства внутри терминала (макс. 50), например primaryScale
+      или baggingScale; позволяет однозначно выбрать одно из нескольких
+      устройств одного типа
+  settings:
+    type: object
+    required: true
+    unique: false
+    label: Настройки устройства. Структура зависит от type и в данном документе
+      намеренно не фиксирована
+    description: "Настройки устройства. Структура зависит от type и в данном
+      документе намеренно не фиксирована; при переносе в модель данных
+      допускается of: mixed. Поле содержит параметры подключения и прочие
+      настройки. Раскладки весовых этикеток — pos:weightBarcodeLayout на
+      карточке киоска"
+  profileIds:
+    type: array
+    required: false
+    unique: false
+    referencesEntity: pos:deviceProfile
+    referenceType: many-to-many
+    label: Профили настроек в порядке возрастания приоритета
+    description: "Профили настроек в порядке возрастания приоритета (поле для
+      отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      terminalId: 1
+      name: 1
+    options:
+      unique: true
+  - fields:
+      terminalId: 1
+      roleCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        roleCode:
+          $type: string
+  - fields:
+      type: 1
+invariants: []

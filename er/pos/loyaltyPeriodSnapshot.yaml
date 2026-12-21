@@ -1,0 +1,79 @@
+parent: sys:BaseEntity
+namespace: pos
+name: loyaltyPeriodSnapshot
+description: Периодический снимок оборотов и расчетного тира для пересчета
+  условий программы лояльности (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  snapshotId:
+    type: string
+    required: true
+    unique: true
+    label: ID снимка
+    description: ID снимка
+  accountId:
+    type: string
+    required: true
+    unique: false
+    label: ID аккаунта
+    description: ID аккаунта; значение должно соответствовать уникальному полю
+      accountId сущности pos:loyaltyAccount
+  period:
+    type: string
+    required: true
+    match: ^[0-9]{4}-(?:(?:0[1-9]|1[0-2])|Q[1-4])$
+    unique: false
+    label: Период
+    description: Период (YYYY-MM, YYYY-QN)
+  turnover:
+    type: number
+    required: true
+    unique: false
+    label: Оборот периода
+    description: Оборот периода
+  visitCount:
+    type: number
+    required: false
+    unique: false
+    label: Визиты
+    description: Визиты
+  calculatedTier:
+    type: string
+    required: true
+    unique: false
+    label: Расчетный тир
+    description: Расчетный тир
+  previousTier:
+    type: string
+    required: false
+    unique: false
+    label: Предыдущий тир
+    description: Предыдущий тир
+  processedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Дата обработки
+    description: Дата обработки
+indexes:
+  - fields:
+      accountId: 1
+      period: 1
+    options:
+      unique: true
+  - fields:
+      period: 1
+invariants:
+  - kind: referencedUniqueField
+    localField: accountId
+    referencesEntity: pos:loyaltyAccount
+    referencedField: accountId
+    optional: false
+    note: ID аккаунта; значение должно соответствовать уникальному полю accountId
+      сущности pos:loyaltyAccount

@@ -1,0 +1,181 @@
+parent: sys:BaseEntity
+namespace: pos
+name: servicePoint
+description: "Бизнес-объект точки обслуживания или выдачи: столовая, кафе,
+  магазин, ресторанный зал продаж, пункт выдачи и т.п."
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование точки
+    description: Наименование точки (макс. 200)
+  type:
+    type: string
+    required: true
+    enum:
+      - store
+      - canteen
+      - cafe
+      - pickupPoint
+      - restaurant
+      - other
+    unique: false
+    label: Тип точки
+    description: 'Тип точки (enum: "store", "canteen", "cafe", "pickupPoint",
+      "restaurant", "other")'
+  organizationId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Organization
+    referenceType: many-to-one
+    label: Юр.лицо/контур обслуживания
+    description: "Юр.лицо/контур обслуживания (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  location:
+    type: string
+    required: false
+    maxlength: 500
+    unique: false
+    label: Расположение/адрес
+    description: Расположение/адрес (макс. 500)
+  workHours:
+    type: string
+    required: false
+    maxlength: 500
+    unique: false
+    label: Режим работы или комментарий к графику
+    description: Режим работы или комментарий к графику (макс. 500)
+  isOrderAheadEnabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Разрешен ли предзаказ/резерв для данной точки
+    description: Разрешен ли предзаказ/резерв для данной точки
+  isExternalSyncEnabled:
+    type: boolean
+    required: false
+    default: true
+    unique: false
+    label: Признак обмена каталогом и чеками с внешней учётной системой
+    description: Признак обмена каталогом и чеками с внешней учётной системой (по
+      умолчанию true)
+  dailyOrderLimit:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Суточный лимит заказов/резервов
+    description: Суточный лимит заказов/резервов (>= 0)
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  crmBaseUrl:
+    type: string
+    required: false
+    maxlength: 500
+    match: ^(?![\s\S]*/$)[\s\S]*$
+    unique: false
+    label: Базовый URL HTTP API внешней CRM без завершающего «/»
+    description: Базовый URL HTTP API внешней CRM без завершающего «/» (макс. 500)
+  crmFetchMs:
+    type: number
+    required: false
+    default: 25000
+    min: 5e-324
+    integer: true
+    unique: false
+    label: Таймаут HTTP-запросов к CRM, миллисекунды
+    description: Таймаут HTTP-запросов к CRM, миллисекунды (целое, > 0); по умолчанию 25000
+  crmApiToken:
+    type: string
+    required: false
+    unique: false
+    label: Статический токен доступа к HTTP API внешней CRM
+    description: Статический токен доступа к HTTP API внешней CRM
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      organizationId: 1
+      name: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        organizationId:
+          $type: objectId
+        name:
+          $type: string
+  - fields:
+      type: 1
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+invariants: []

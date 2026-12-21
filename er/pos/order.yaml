@@ -1,0 +1,385 @@
+parent: sys:BaseEntity
+namespace: pos
+name: order
+description: Бизнес-заказ товаров/питания до итогового расчета; покрывает
+  подготовку, выдачу по коду и последующее формирование итогового чека.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  number:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Номер или код заказа
+    description: Номер или код заказа (макс. 50)
+  orderMode:
+    type: string
+    required: true
+    enum:
+      - cashier
+      - kiosk
+      - waiter
+      - preorder
+    unique: false
+    label: Режим заказа
+    description: 'Режим заказа (enum: "cashier", "kiosk", "waiter", "preorder")'
+  customerId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Клиент, если заказ оформлен на покупателя
+    description: "Клиент, если заказ оформлен на покупателя (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  employeeId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Ответственный сотрудник/оператор заказа, если применимо
+    description: "Ответственный сотрудник/оператор заказа, если применимо (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  priceListId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:priceList
+    referenceType: many-to-one
+    label: Ссылка на прайс-лист
+    description: "Ссылка на прайс-лист (меню) для заказа; опционально (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  servicePointId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:servicePoint
+    referenceType: many-to-one
+    label: Точка обслуживания или выдачи
+    description: "Точка обслуживания или выдачи (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  orderStatus:
+    type: string
+    required: true
+    enum:
+      - draft
+      - active
+      - closed
+      - cancelled
+    unique: false
+    label: Статус заказа
+    description: 'Статус заказа (enum: "draft", "active", "closed", "cancelled")'
+  paymentStatus:
+    type: string
+    required: true
+    enum:
+      - unpaid
+      - partial
+      - paid
+      - refunded
+      - partially_refunded
+    unique: false
+    label: Вычисляемый кэш статуса оплаты по связанным чекам/оплатам
+    description: 'Вычисляемый кэш статуса оплаты по связанным чекам/оплатам (enum:
+      "unpaid", "partial", "paid", "refunded", "partially_refunded")'
+    readonly: true
+  fulfillmentStatus:
+    type: string
+    required: true
+    enum:
+      - new
+      - in_progress
+      - ready
+      - done
+    unique: false
+    label: Статус выполнения
+    description: 'Статус выполнения (enum: "new", "in_progress", "ready", "done")'
+  syncStatus:
+    type: string
+    required: false
+    enum:
+      - notRequired
+      - pending
+      - sent
+      - confirmed
+      - failed
+    unique: false
+    label: Статус синхронизации с внешними системами
+    description: 'Статус синхронизации с внешними системами (enum: "notRequired",
+      "pending", "sent", "confirmed", "failed")'
+  origin:
+    type: string
+    required: false
+    maxlength: 60
+    unique: false
+    label: Идентификатор источника создания записи
+    description: Идентификатор источника создания записи (макс. 60)
+  openedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата и время открытия заказа
+    description: Дата и время открытия заказа
+  logicDate:
+    type: timestamp
+    required: false
+    unique: false
+    label: Бизнес-день смены
+    description: Бизнес-день смены
+  plannedFulfillmentAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Плановая дата и время выдачи/получения
+    description: Плановая дата и время выдачи/получения
+  cutoffAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Момент закрытия изменений заказа
+    description: Момент закрытия изменений заказа
+  fulfilledAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата и время фактической выдачи/исполнения
+    description: Дата и время фактической выдачи/исполнения
+  fulfilledById:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Пользователь, зафиксировавший выдачу/исполнение
+    description: "Пользователь, зафиксировавший выдачу/исполнение (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  settlementMode:
+    type: string
+    required: false
+    enum:
+      - cashdesk
+      - payrollDeduction
+      - external
+      - prepaid
+    unique: false
+    label: Режим расчета
+    description: 'Режим расчета (enum: "cashdesk", "payrollDeduction", "external",
+      "prepaid")'
+  waiterContext:
+    type: object
+    required: false
+    unique: false
+    label: Контекст заказа официанта
+    description: Контекст заказа официанта (структура pos:order.waiterContext)
+    of:
+      restaurantHallId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:restaurantHall
+        referenceType: many-to-one
+        label: Зал
+        description: "Зал (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      tableId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:restaurantTable
+        referenceType: many-to-one
+        label: Стол
+        description: "Стол (поле для отображения: number)"
+        displayedFields:
+          - field: number
+      guestsCount:
+        type: number
+        required: true
+        min: 1
+        integer: true
+        unique: false
+        label: Количество гостей за столом
+        description: Количество гостей за столом (>= 1, целое)
+  preorderContext:
+    type: object
+    required: false
+    unique: false
+    label: Контекст предзаказа
+    description: Контекст предзаказа (структура pos:order.preorderContext)
+    of:
+      pickupCode:
+        type: string
+        required: false
+        maxlength: 50
+        unique: false
+        label: Публичный код выдачи заказа
+        description: Публичный код выдачи заказа (макс. 50)
+      contactName:
+        type: string
+        required: false
+        maxlength: 200
+        unique: false
+        label: Контактное имя получателя
+        description: Контактное имя получателя (макс. 200)
+      contactPhone:
+        type: string
+        required: false
+        maxlength: 20
+        match: ^\+[1-9]\d{1,14}$
+        unique: false
+        label: Контактный телефон получателя
+        description: Контактный телефон получателя (макс. 20, E.164)
+  taxAmount:
+    type: number
+    required: true
+    unique: false
+    label: Сумма НДС по заказу
+    description: Сумма НДС по заказу
+  loyaltyAccountId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:loyaltyAccount
+    referenceType: many-to-one
+    label: Счет лояльности
+    description: "Счет лояльности (поле для отображения: cardToken)"
+    displayedFields:
+      - field: cardToken
+  sumWithoutDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма без скидки
+    description: Сумма без скидки (>= 0)
+  sumDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма скидки
+    description: Сумма скидки (>= 0)
+  sumWithDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма с учетом скидки
+    description: Сумма с учетом скидки (>= 0)
+  comment:
+    type: string
+    required: false
+    maxlength: 1000
+    unique: false
+    label: Комментарий к заказу
+    description: Комментарий к заказу (макс. 1000)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      orderMode: 1
+      orderStatus: 1
+  - fields:
+      orderStatus: 1
+      fulfillmentStatus: 1
+  - fields:
+      waiterContext.tableId: 1
+      orderStatus: 1
+    options:
+      sparse: true
+  - fields:
+      preorderContext.pickupCode: 1
+    options:
+      sparse: true
+  - fields:
+      plannedFulfillmentAt: 1
+      fulfillmentStatus: 1
+    options:
+      sparse: true
+  - fields:
+      customerId: 1
+      createdAt: -1
+    options:
+      sparse: true
+  - fields:
+      employeeId: 1
+      createdAt: -1
+    options:
+      sparse: true
+  - fields:
+      priceListId: 1
+    options:
+      sparse: true
+invariants: []

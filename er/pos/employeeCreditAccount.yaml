@@ -1,0 +1,127 @@
+parent: sys:BaseEntity
+namespace: pos
+name: employeeCreditAccount
+description: Кредитный счет сотрудника с лимитом и доступным остатком для покупок в POS.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  accountId:
+    type: string
+    required: true
+    unique: false
+    label: ID кредитного счета
+    description: ID кредитного счета
+  employeeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Сотрудник
+    description: "Сотрудник (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  limitAmount:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Лимит
+    description: Лимит (> 0)
+  availableAmount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Доступно
+    description: Доступно (>= 0)
+  currencyId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Currency
+    referenceType: many-to-one
+    label: Валюта
+    description: "Валюта (поле для отображения: alphabeticCode)"
+    displayedFields:
+      - field: alphabeticCode
+  status:
+    type: string
+    required: true
+    enum:
+      - active
+      - frozen
+      - closed
+    unique: false
+    label: active | frozen | closed
+    description: active | frozen | closed
+  syncState:
+    type: string
+    required: false
+    enum:
+      - synced
+      - pending
+      - failed
+    unique: false
+    label: synced | pending | failed
+    description: synced | pending | failed
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      accountId: 1
+    options:
+      unique: true
+  - fields:
+      employeeId: 1
+    options:
+      unique: true
+invariants: []

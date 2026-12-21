@@ -1,0 +1,353 @@
+parent: sys:BaseEntity
+namespace: pos
+name: receipt
+description: Основной транзакционный документ продажи/возврата; хранит позиции,
+  оплаты, суммы и фискальные реквизиты.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ul_id:
+    type: string
+    required: true
+    unique: true
+    label: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+    description: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+  number:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Номер чека в нумерации смены или терминала
+    description: Номер чека в нумерации смены или терминала (макс. 50)
+  receiptType:
+    type: string
+    required: true
+    enum:
+      - sale
+      - return
+      - correction_sale
+      - correction_return
+    unique: false
+    label: Тип чека
+    description: 'Тип чека (enum: "sale", "return", "correction_sale",
+      "correction_return") — фискальный тип документа'
+  fiscalStatus:
+    type: string
+    required: true
+    enum:
+      - draft
+      - fiscalizing
+      - printed
+      - failed
+      - voided
+    unique: false
+    label: Фискальный статус чека
+    description: 'Фискальный статус чека (enum: "draft", "fiscalizing", "printed",
+      "failed", "voided") — состояние фискализации документа в ККТ/облачной
+      кассе'
+  financialStatus:
+    type: string
+    required: true
+    enum:
+      - pending
+      - authorized
+      - paid
+      - partiallyPaid
+      - refunded
+      - failed
+      - voided
+    unique: false
+    label: Статус оплаты чека
+    description: 'Статус оплаты чека (enum: "pending", "authorized", "paid",
+      "partiallyPaid", "refunded", "failed", "voided") — отражает жизненный цикл
+      денежных средств, независимо от фискализации'
+  syncStatus:
+    type: string
+    required: false
+    enum:
+      - notRequired
+      - pending
+      - sent
+      - confirmed
+      - failed
+    unique: false
+    label: Статус синхронизации с внешними системами
+    description: 'Статус синхронизации с внешними системами (enum: "notRequired",
+      "pending", "sent", "confirmed", "failed")'
+  syncAttemptCount:
+    type: number
+    required: false
+    min: 0
+    integer: true
+    unique: false
+    label: Число попыток передачи этого чека во внешнюю систему
+    description: Число попыток передачи этого чека во внешнюю систему (целое ≥ 0)
+  syncLastAttemptAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Момент последней попытки передачи
+    description: Момент последней попытки передачи
+  syncErrorCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Код последней ошибки обмена
+    description: Код последней ошибки обмена (макс. 50)
+  syncErrorDetail:
+    type: string
+    required: false
+    maxlength: 2000
+    unique: false
+    label: Описание последней ошибки обмена
+    description: Описание последней ошибки обмена (макс. 2000)
+  userId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Кассир, от имени которого оформлен чек
+    description: "Кассир, от имени которого оформлен чек (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Идентификатор терминала
+    description: "Идентификатор терминала (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  orderId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:order
+    referenceType: many-to-one
+    label: Ссылка на заказ, если чек сформирован из заказа
+    description: "Ссылка на заказ, если чек сформирован из заказа (поле для
+      отображения: number)"
+    displayedFields:
+      - field: number
+  logicDate:
+    type: timestamp
+    required: true
+    unique: false
+    label: Бизнес-день
+    description: Бизнес-день
+  dateTimeOpen:
+    type: timestamp
+    required: true
+    unique: false
+    label: Открытие чека
+    description: Открытие чека
+  dateTimeClose:
+    type: timestamp
+    required: false
+    unique: false
+    label: Закрытие
+    description: Закрытие (>= dateTimeOpen)
+  fiscalNumber:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Фискальный номер
+    description: Фискальный номер (макс. 50)
+  terminalCode:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код POS-терминала на момент оформления чека
+    description: Код POS-терминала на момент оформления чека (макс. 20)
+  shiftNumber:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Номер смены
+    description: Номер смены (макс. 20)
+  frSerialNumber:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Серийный номер ФР
+    description: Серийный номер ФР (макс. 50)
+  sumWithoutDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма без скидки
+    description: Сумма без скидки (>= 0)
+  sumDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма скидки
+    description: Сумма скидки (>= 0)
+  sumWithDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма к оплате
+    description: Сумма к оплате (>= 0)
+  taxAmount:
+    type: number
+    required: false
+    unique: false
+    label: Сумма НДС по чеку
+    description: Сумма НДС по чеку
+  refundedReceiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Возвращаемый чек
+    description: "Возвращаемый чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  customerId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Клиент
+    description: "Клиент (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  eReceipt:
+    type: object
+    required: false
+    unique: false
+    label: Электронный чек
+    description: Электронный чек (структура pos:receipt.eReceipt)
+    of:
+      email:
+        type: string
+        required: false
+        maxlength: 254
+        unique: false
+        label: Email для отправки чека
+        description: Email для отправки чека (макс. 254)
+      phone:
+        type: string
+        required: false
+        maxlength: 20
+        match: ^\+[1-9]\d{1,14}$
+        unique: false
+        label: Телефон для отправки чека
+        description: Телефон для отправки чека (макс. 20, E.164)
+      status:
+        type: string
+        required: false
+        enum:
+          - pending
+          - sent
+          - failed
+        unique: false
+        label: Статус отправки
+        description: 'Статус отправки (enum: "pending", "sent", "failed")'
+      sentAt:
+        type: timestamp
+        required: false
+        unique: false
+        label: Дата и время отправки
+        description: Дата и время отправки
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      terminalId: 1
+      logicDate: 1
+  - fields:
+      createdAt: 1
+  - fields:
+      userId: 1
+      logicDate: 1
+  - fields:
+      customerId: 1
+    options:
+      sparse: true
+  - fields:
+      orderId: 1
+    options:
+      sparse: true
+  - fields:
+      refundedReceiptId: 1
+    options:
+      sparse: true
+  - fields:
+      terminalId: 1
+      shiftNumber: 1
+      number: 1
+    options:
+      sparse: true
+  - fields:
+      syncStatus: 1
+    options:
+      sparse: true
+invariants:
+  - kind: fieldComparison
+    leftField: dateTimeClose
+    operator: ">="
+    rightField: dateTimeOpen
+    note: Закрытие (>= dateTimeOpen)

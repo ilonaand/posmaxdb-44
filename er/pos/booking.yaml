@@ -1,0 +1,156 @@
+parent: sys:BaseEntity
+namespace: pos
+name: booking
+description: Бронь гостя/стола на дату и время, включая блокировку слота и связанные авансы.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  tableId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:restaurantTable
+    referenceType: many-to-one
+    label: Стол
+    description: "Стол (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  restaurantHallId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:restaurantHall
+    referenceType: many-to-one
+    label: Зал
+    description: "Зал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Основной чек
+    description: "Основной чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  number:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Номер бронирования
+    description: Номер бронирования (макс. 50)
+  date:
+    type: timestamp
+    required: true
+    unique: false
+    label: Календарная дата бронирования без времени
+    description: Календарная дата бронирования без времени
+  time:
+    type: string
+    required: true
+    match: ^(?:[01]\d|2[0-3]):[0-5]\d$
+    unique: false
+    label: Время HH:mm
+    description: Время HH:mm
+  duration:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Длительность в минутах
+    description: Длительность в минутах (> 0)
+  dateBlock:
+    type: timestamp
+    required: true
+    unique: false
+    label: Календарная дата начала блокировки без времени
+    description: Календарная дата начала блокировки без времени (<= date)
+  timeBlock:
+    type: string
+    required: true
+    match: ^(?:[01]\d|2[0-3]):[0-5]\d$
+    unique: false
+    label: Время блокировки HH:mm
+    description: Время блокировки HH:mm
+  guestName:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Имя гостя
+    description: Имя гостя (макс. 200)
+  additionalInfo:
+    type: string
+    required: false
+    maxlength: 1000
+    unique: false
+    label: Комментарий
+    description: Комментарий (макс. 1000)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      date: 1
+      time: 1
+  - fields:
+      tableId: 1
+      date: 1
+  - fields:
+      number: 1
+invariants:
+  - kind: fieldComparison
+    leftField: dateBlock
+    operator: <=
+    rightField: date
+    note: Календарная дата начала блокировки без времени (<= date)

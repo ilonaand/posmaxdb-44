@@ -1,0 +1,110 @@
+parent: sys:BaseEntity
+namespace: pos
+name: goodPackageOption
+description: Допустимая обязательная упаковка для конкретного товара.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  goodId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-one
+    label: Товар, которому требуется упаковка
+    description: "Товар, которому требуется упаковка (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  packageGoodId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-one
+    label: Товар-упаковка, добавляемый отдельной строкой
+    description: "Товар-упаковка, добавляемый отдельной строкой (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внешний код связи товара с упаковкой
+    description: Внешний код связи товара с упаковкой (макс. 50)
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Связь отключена
+    description: Связь отключена
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      goodId: 1
+      packageGoodId: 1
+    options:
+      unique: true
+  - fields:
+      goodId: 1
+      disabled: 1
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      packageGoodId: 1
+invariants: []

@@ -1,0 +1,141 @@
+parent: sys:BaseEntity
+namespace: pos
+name: restaurantTable
+description: Стол в зале ресторана.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  restaurantHallId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:restaurantHall
+    referenceType: many-to-one
+    label: Ссылка на зал
+    description: "Ссылка на зал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  number:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Номер стола
+    description: Номер стола (макс. 50)
+  colorCode:
+    type: string
+    required: false
+    unique: false
+    label: Цвет
+    description: Цвет
+  shapeCode:
+    type: string
+    required: false
+    enum:
+      - rect
+      - circle
+      - ellipse
+    unique: false
+    label: Форма
+    description: 'Форма (enum: "rect", "circle", "ellipse")'
+  top:
+    type: number
+    required: true
+    unique: false
+    label: Позиция сверху
+    description: Позиция сверху
+  left:
+    type: number
+    required: true
+    unique: false
+    label: Позиция слева
+    description: Позиция слева
+  width:
+    type: number
+    required: true
+    unique: false
+    label: Ширина
+    description: Ширина
+  height:
+    type: number
+    required: true
+    unique: false
+    label: Высота
+    description: Высота
+  maxPersonCount:
+    type: number
+    required: true
+    unique: false
+    label: Максимальное количество персон
+    description: Максимальное количество персон
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      restaurantHallId: 1
+      number: 1
+    options:
+      unique: true
+invariants: []

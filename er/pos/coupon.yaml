@@ -1,0 +1,226 @@
+parent: sys:BaseEntity
+namespace: pos
+name: coupon
+description: Экземпляр купона с кодом, статусом, ограничениями применения и
+  фактическим счетчиком использований.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  code:
+    type: string
+    required: true
+    unique: false
+    label: Код купона
+    description: Код купона
+  codeNormalized:
+    type: string
+    required: true
+    unique: false
+    label: Нормализованный код
+    description: Нормализованный код
+  batchId:
+    type: string
+    required: false
+    unique: false
+    label: ID серии
+    description: ID серии; значение должно соответствовать уникальному полю batchId
+      сущности pos:couponBatch
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Описание
+    description: Описание
+  status:
+    type: string
+    required: true
+    enum:
+      - active
+      - used
+      - expired
+      - revoked
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "active", "used", "expired", "revoked")'
+  discountType:
+    type: string
+    required: true
+    enum:
+      - percent
+      - fixed
+      - freeItem
+      - bonusAccrual
+    unique: false
+    label: Тип скидки
+    description: 'Тип скидки (enum: "percent", "fixed", "freeItem", "bonusAccrual")'
+  discountValue:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Значение скидки
+    description: Значение скидки (>= 0; для % 0..100)
+  minPurchaseSum:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Мин. сумма чека
+    description: Мин. сумма чека (>= 0)
+  maxUsageCount:
+    type: number
+    required: false
+    min: 1
+    unique: false
+    label: Лимит применений
+    description: Лимит применений (>= 1)
+  usedCount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Счетчик применений
+    description: Счетчик применений (>= 0)
+  goodGroupId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:GoodGroup
+    referenceType: many-to-one
+    label: Ограничение по группе
+    description: "Ограничение по группе (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  goodId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-one
+    label: Ограничение по товару
+    description: "Ограничение по товару (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  customerId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Персональный купон
+    description: "Персональный купон (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  validFrom:
+    type: timestamp
+    required: true
+    unique: false
+    label: Начало действия
+    description: Начало действия
+  validTo:
+    type: timestamp
+    required: true
+    unique: false
+    label: Конец действия
+    description: Конец действия (>= validFrom)
+  requiresCashierIntervention:
+    type: boolean
+    required: false
+    unique: false
+    label: Требует подтверждение кассира
+    description: Требует подтверждение кассира
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      code: 1
+    options:
+      unique: true
+  - fields:
+      codeNormalized: 1
+    options:
+      unique: true
+  - fields:
+      status: 1
+      validTo: 1
+  - fields:
+      batchId: 1
+  - fields:
+      customerId: 1
+    options:
+      sparse: true
+invariants:
+  - kind: referencedUniqueField
+    localField: batchId
+    referencesEntity: pos:couponBatch
+    referencedField: batchId
+    optional: true
+    note: ID серии; значение должно соответствовать уникальному полю batchId
+      сущности pos:couponBatch
+  - kind: conditionalFieldUsage
+    path: ""
+    discriminatorField: discountType
+    discriminatorValue: percent
+    numericBounds:
+      discountValue:
+        min: 0
+        max: 100
+  - kind: fieldComparison
+    leftField: validTo
+    operator: ">="
+    rightField: validFrom
+    note: Конец действия (>= validFrom)

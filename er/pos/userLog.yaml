@@ -1,0 +1,113 @@
+parent: sys:BaseEntity
+namespace: pos
+name: userLog
+description: Неретушируемый журнал фактических действий пользователей на
+  терминале для аудита и расследований (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор записи
+    description: Идентификатор записи
+  ul_id:
+    type: string
+    required: true
+    unique: true
+    label: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+    description: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+  userActionId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:userAction
+    referenceType: many-to-one
+    label: Тип действия
+    description: "Тип действия (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  userId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Пользователь
+    description: "Пользователь (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Идентификатор терминала
+    description: "Идентификатор терминала (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  receiptLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receiptLine
+    referenceType: many-to-one
+    label: Позиция чека
+    description: "Позиция чека (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  date:
+    type: timestamp
+    required: true
+    unique: false
+    label: Календарная дата действия без времени
+    description: Календарная дата действия без времени
+  time:
+    type: string
+    required: true
+    match: ^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+    unique: false
+    label: Время HH:mm:ss
+    description: Время HH:mm:ss
+  wasError:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак ошибки
+    description: Признак ошибки
+  description:
+    type: string
+    required: false
+    maxlength: 2000
+    unique: false
+    label: Описание
+    description: Описание (макс. 2000)
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      terminalId: 1
+      createdAt: 1
+  - fields:
+      userId: 1
+      date: 1
+  - fields:
+      receiptId: 1
+    options:
+      sparse: true
+invariants: []

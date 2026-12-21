@@ -1,0 +1,169 @@
+parent: sys:BaseEntity
+namespace: pos
+name: giftCard
+description: Экземпляр подарочной карты с жизненным циклом, балансом, сроком
+  действия и владельцем.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  cardNumber:
+    type: string
+    required: true
+    unique: false
+    label: Номер карты
+    description: Номер карты
+  cardNumberNormalized:
+    type: string
+    required: true
+    unique: false
+    label: Нормализованный номер
+    description: Нормализованный номер
+  productId:
+    type: string
+    required: true
+    unique: false
+    label: ID типа карты
+    description: ID типа карты; значение должно соответствовать уникальному полю
+      productId сущности pos:giftCardProduct
+  status:
+    type: string
+    required: true
+    enum:
+      - inactive
+      - active
+      - redeemed
+      - expired
+      - blocked
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "inactive", "active", "redeemed", "expired", "blocked")'
+  initialAmount:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Номинал
+    description: Номинал (> 0)
+  balance:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Баланс
+    description: Баланс (>= 0)
+  currencyId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Currency
+    referenceType: many-to-one
+    label: Валюта ISO 4217
+    description: "Валюта ISO 4217 (поле для отображения: alphabeticCode)"
+    displayedFields:
+      - field: alphabeticCode
+  activatedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата активации
+    description: Дата активации
+  expiresAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата истечения
+    description: Дата истечения
+  ownerCustomerId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Владелец
+    description: "Владелец (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  purchaseReceiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек покупки
+    description: "Чек покупки (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      cardNumber: 1
+    options:
+      unique: true
+  - fields:
+      cardNumberNormalized: 1
+    options:
+      unique: true
+  - fields:
+      status: 1
+      expiresAt: 1
+  - fields:
+      ownerCustomerId: 1
+    options:
+      sparse: true
+invariants:
+  - kind: referencedUniqueField
+    localField: productId
+    referencesEntity: pos:giftCardProduct
+    referencedField: productId
+    optional: false
+    note: ID типа карты; значение должно соответствовать уникальному полю productId
+      сущности pos:giftCardProduct

@@ -1,0 +1,102 @@
+parent: sys:BaseEntity
+namespace: pos
+name: deviceProfile
+description: Шаблоны настроек для устройств.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование профиля
+    description: Наименование профиля (макс. 200)
+  type:
+    type: string
+    required: false
+    enum:
+      - fiscalRegister
+      - paymentTerminal
+      - scanner
+      - printer
+      - display
+      - scale
+    unique: false
+    label: Тип устройства
+    description: 'Тип устройства (enum: "fiscalRegister", "paymentTerminal",
+      "scanner", "printer", "display", "scale"); если не указан — профиль общий'
+  settings:
+    type: object
+    required: true
+    unique: false
+    label: Шаблон настроек. Структура зависит от type и в данном документе намеренно
+      не фиксирована
+    description: "Шаблон настроек. Структура зависит от type и в данном документе
+      намеренно не фиксирована; при переносе в модель данных допускается of:
+      mixed. Поле содержит дефолты подключения и прочие настройки устройства.
+      Раскладки весовых этикеток — pos:weightBarcodeLayout на карточке киоска"
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      name: 1
+    options:
+      unique: true
+  - fields:
+      type: 1
+invariants: []

@@ -1,0 +1,395 @@
+parent: sys:BaseEntity
+namespace: pos
+name: paymentAttempt
+description: Долговечная попытка одного способа оплаты. Она хранит намерение до
+  обращения к устройству, однозначный или неясный исход, данные сверки и
+  реверса. Смешанная оплата представляется несколькими попытками с неизменяемой
+  суммой каждой части, а не изменением суммы уже начатой попытки.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  attemptId:
+    type: string
+    required: true
+    maxlength: 100
+    unique: false
+    label: Стабильный публичный ID попытки
+    description: Стабильный публичный ID попытки (макс. 100)
+  idempotencyKey:
+    type: string
+    required: true
+    maxlength: 100
+    unique: false
+    label: Ключ повтора команды в пределах терминала
+    description: Ключ повтора команды в пределах терминала (макс. 100)
+  scoSessionId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:scoSession
+    referenceType: many-to-one
+    label: SCO-сессия
+    description: SCO-сессия; обязательна для оплаты на SCO (нет поля для отображения)
+  orderId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:order
+    referenceType: many-to-one
+    label: Заказ, сумму которого оплачивает попытка
+    description: "Заказ, сумму которого оплачивает попытка (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Замороженный чек, когда он уже создан
+    description: "Замороженный чек, когда он уже создан (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал, от имени которого начата попытка
+    description: "Терминал, от имени которого начата попытка (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  paymentDeviceId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:device
+    referenceType: many-to-one
+    label: Платёжное устройство, если способ использует его
+    description: "Платёжное устройство, если способ использует его (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  paymentTypeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:paymentType
+    referenceType: many-to-one
+    label: Способ оплаты
+    description: "Способ оплаты (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  amount:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Неизменяемая сумма этой попытки
+    description: Неизменяемая сумма этой попытки (> 0)
+  currencyId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Currency
+    referenceType: many-to-one
+    label: Валюта суммы ISO 4217
+    description: "Валюта суммы ISO 4217 (поле для отображения: alphabeticCode)"
+    displayedFields:
+      - field: alphabeticCode
+  capturedAmount:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Подтверждённая провайдером сумма в той же валюте
+    description: Подтверждённая провайдером сумма в той же валюте (>= 0, <= amount);
+      растёт монотонно
+  status:
+    type: string
+    required: true
+    enum:
+      - created
+      - inProgress
+      - authorized
+      - partiallyPaid
+      - paid
+      - failed
+      - cancelled
+      - reversePending
+      - reversed
+      - requiresRecovery
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "created", "inProgress", "authorized",
+      "partiallyPaid", "paid", "failed", "cancelled", "reversePending",
+      "reversed", "requiresRecovery")'
+  deviceOperationId:
+    type: string
+    required: false
+    maxlength: 200
+    unique: false
+    label: ID операции устройства для сверки и идемпотентного повтора
+    description: ID операции устройства для сверки и идемпотентного повтора (макс. 200)
+  providerReference:
+    type: string
+    required: false
+    maxlength: 200
+    unique: false
+    label: Ссылка провайдера на финансовую операцию
+    description: Ссылка провайдера на финансовую операцию (макс. 200)
+  correlationId:
+    type: string
+    required: false
+    maxlength: 200
+    unique: false
+    label: Сквозной ID корреляции с внешним контуром
+    description: Сквозной ID корреляции с внешним контуром (макс. 200)
+  errorCode:
+    type: string
+    required: false
+    maxlength: 80
+    unique: false
+    label: Нормализованный код однозначной ошибки
+    description: Нормализованный код однозначной ошибки (макс. 80)
+  recoveryCode:
+    type: string
+    required: false
+    maxlength: 80
+    unique: false
+    label: Нормализованная причина, по которой нужна сверка/восстановление
+    description: Нормализованная причина, по которой нужна сверка/восстановление (макс. 80)
+  compensatesAttemptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:paymentAttempt
+    referenceType: many-to-one
+    label: Исходная попытка, которую компенсирует отдельная реверсирующая попытка
+    description: Исходная попытка, которую компенсирует отдельная реверсирующая
+      попытка (нет поля для отображения)
+  startedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время фиксации намерения до обращения к устройству
+    description: Время фиксации намерения до обращения к устройству
+  paidAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время подтверждённой полной оплаты
+    description: Время подтверждённой полной оплаты; после заполнения неизменяемо
+  completedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время получения конечного результата текущей операции
+    description: Время получения конечного результата текущей операции
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      attemptId: 1
+    options:
+      unique: true
+  - fields:
+      terminalId: 1
+      idempotencyKey: 1
+    options:
+      unique: true
+  - fields:
+      scoSessionId: 1
+      startedAt: -1
+    options:
+      sparse: true
+  - fields:
+      orderId: 1
+      status: 1
+  - fields:
+      receiptId: 1
+    options:
+      sparse: true
+  - fields:
+      providerReference: 1
+    options:
+      sparse: true
+  - fields:
+      status: 1
+      updatedAt: 1
+invariants:
+  - kind: stateTransition
+    stateField: status
+    states:
+      - created
+      - inProgress
+      - authorized
+      - partiallyPaid
+      - paid
+      - failed
+      - cancelled
+      - reversePending
+      - reversed
+      - requiresRecovery
+    initial:
+      - created
+    terminal:
+      - failed
+      - cancelled
+      - reversed
+    allowedTransitions:
+      - from: created
+        to: inProgress
+      - from: created
+        to: failed
+      - from: created
+        to: cancelled
+      - from: inProgress
+        to: authorized
+      - from: inProgress
+        to: partiallyPaid
+      - from: inProgress
+        to: paid
+      - from: inProgress
+        to: failed
+      - from: inProgress
+        to: cancelled
+      - from: inProgress
+        to: requiresRecovery
+      - from: authorized
+        to: paid
+      - from: authorized
+        to: reversePending
+      - from: authorized
+        to: requiresRecovery
+      - from: partiallyPaid
+        to: paid
+      - from: partiallyPaid
+        to: reversePending
+      - from: partiallyPaid
+        to: requiresRecovery
+      - from: paid
+        to: reversePending
+      - from: paid
+        to: requiresRecovery
+      - from: reversePending
+        to: reversed
+      - from: reversePending
+        to: requiresRecovery
+      - from: requiresRecovery
+        to: inProgress
+      - from: requiresRecovery
+        to: authorized
+      - from: requiresRecovery
+        to: partiallyPaid
+      - from: requiresRecovery
+        to: paid
+      - from: requiresRecovery
+        to: reversePending
+      - from: requiresRecovery
+        to: reversed
+      - from: requiresRecovery
+        to: failed
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - inProgress
+      - authorized
+      - partiallyPaid
+      - paid
+      - failed
+      - cancelled
+      - reversePending
+      - reversed
+      - requiresRecovery
+    immutableFields:
+      - attemptId
+      - idempotencyKey
+      - scoSessionId
+      - orderId
+      - terminalId
+      - paymentTypeId
+      - amount
+      - currencyId
+      - startedAt
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - paid
+    immutableFields:
+      - capturedAmount
+      - paidAt
+    requiredFields:
+      - capturedAmount
+      - paidAt
+      - completedAt
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - failed
+      - cancelled
+      - reversed
+    requiredFields:
+      - completedAt
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - requiresRecovery
+    requiredFields:
+      - recoveryCode
+  - kind: fieldComparison
+    leftField: capturedAmount
+    operator: <=
+    rightField: amount
+    note: Подтверждённая провайдером сумма в той же валюте (>= 0, <= amount); растёт
+      монотонно
+collection: pos-paymentAttempt

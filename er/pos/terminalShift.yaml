@@ -1,0 +1,115 @@
+parent: sys:BaseEntity
+namespace: pos
+name: terminalShift
+description: Кассовая смена терминала с фискальным номером, временем открытия и
+  закрытия и ссылками на ответственных сотрудников.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ul_id:
+    type: string
+    required: true
+    maxlength: 128
+    unique: false
+    label: Стабильный ключ открытия {terminalId}:{clientActionId}
+    description: Стабильный ключ открытия {terminalId}:{clientActionId} (макс. 128)
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал смены
+    description: "Терминал смены (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  scoKioskId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:scoKiosk
+    referenceType: many-to-one
+    label: Киоск, если смена открыта на кассе самообслуживания
+    description: "Киоск, если смена открыта на кассе самообслуживания (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  shiftNumber:
+    type: string
+    required: true
+    maxlength: 20
+    unique: false
+    label: Номер фискальной смены
+    description: Номер фискальной смены (макс. 20)
+  status:
+    type: string
+    required: true
+    enum:
+      - open
+      - closed
+    unique: false
+    label: Состояние смены
+    description: 'Состояние смены (enum: "open", "closed")'
+  openedByUserId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Кассир, открывший смену
+    description: "Кассир, открывший смену (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  openedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время открытия
+    description: Время открытия
+  closedByUserId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Сотрудник, закрывший смену
+    description: "Сотрудник, закрывший смену (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  closedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время закрытия
+    description: Время закрытия
+  openUserActionCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Код выполненного действия открытия, соответствует pos:userAction.code
+    description: Код выполненного действия открытия, соответствует
+      pos:userAction.code (макс. 50)
+  frSerialNumber:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Серийный номер фискального регистратора на момент открытия
+    description: Серийный номер фискального регистратора на момент открытия (макс. 50)
+indexes:
+  - fields:
+      ul_id: 1
+    options:
+      unique: true
+  - fields:
+      terminalId: 1
+      status: 1
+  - fields:
+      terminalId: 1
+      shiftNumber: 1
+invariants: []

@@ -1,0 +1,149 @@
+parent: sys:BaseEntity
+namespace: pos
+name: customer
+description: Карточка клиента для идентификации, контактов и применения программ
+  лояльности/скидок.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  loyaltyCardNumber:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Номер карты
+    description: Номер карты (макс. 50)
+  phone:
+    type: string
+    required: false
+    maxlength: 20
+    match: ^\+[1-9]\d{1,14}$
+    unique: false
+    label: Телефон E.164
+    description: Телефон E.164 (макс. 20)
+  email:
+    type: string
+    required: false
+    maxlength: 254
+    unique: false
+    label: Email
+    description: Email (макс. 254)
+  name:
+    type: string
+    required: false
+    maxlength: 200
+    unique: false
+    label: ФИО
+    description: ФИО (макс. 200)
+  birthDate:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата рождения
+    description: Дата рождения (1900-01-01..today)
+  bonusBalance:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Денормализованный баланс
+    description: Денормализованный баланс (>= 0)
+  personalDiscountPercent:
+    type: number
+    required: false
+    min: 0
+    max: 100
+    unique: false
+    label: Персональная скидка 0..100
+    description: Персональная скидка 0..100
+  registeredAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Дата регистрации
+    description: Дата регистрации
+  isLocked:
+    type: boolean
+    required: false
+    unique: false
+    label: Блокировка клиента
+    description: Блокировка клиента
+  lockReason:
+    type: string
+    required: false
+    maxlength: 500
+    unique: false
+    label: Причина блокировки
+    description: Причина блокировки (макс. 500)
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      loyaltyCardNumber: 1
+    options:
+      unique: true
+      sparse: true
+  - fields:
+      phone: 1
+    options:
+      unique: true
+      sparse: true
+  - fields:
+      email: 1
+    options:
+      sparse: true
+invariants: []

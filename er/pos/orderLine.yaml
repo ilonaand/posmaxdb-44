@@ -1,0 +1,265 @@
+parent: sys:BaseEntity
+namespace: pos
+name: orderLine
+description: Позиция заказа с товаром, количеством и зафиксированной ценой на
+  момент оформления.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  number:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Номер позиции
+    description: Номер позиции (макс. 50)
+  status:
+    type: string
+    required: true
+    enum:
+      - pending_approval
+      - new
+      - in_progress
+      - ready
+      - done
+      - cancelled
+    unique: false
+    label: Статус позиции
+    description: 'Статус позиции (enum: "pending_approval", "new", "in_progress",
+      "ready", "done", "cancelled")'
+  orderId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:order
+    referenceType: many-to-one
+    label: Ссылка на заказ
+    description: "Ссылка на заказ (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  priceListLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:priceListLine
+    referenceType: many-to-one
+    label: Позиция прайс-листа, если строка создана из меню/прайса
+    description: Позиция прайс-листа, если строка создана из меню/прайса; для ручных
+      позиций может отсутствовать (нет поля для отображения)
+  packageForOrderLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:orderLine
+    referenceType: many-to-one
+    label: Позиция товара, к которой относится эта строка упаковки
+    description: "Позиция товара, к которой относится эта строка упаковки (поле для
+      отображения: number)"
+    displayedFields:
+      - field: number
+  departmentId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Department
+    referenceType: many-to-one
+    label: Подразделение продажи из выбранной строки прайса
+    description: "Подразделение продажи из выбранной строки прайса (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  departmentCode:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код подразделения на момент добавления позиции
+    description: Код подразделения на момент добавления позиции (макс. 20)
+  barcode:
+    type: string
+    required: false
+    unique: false
+    label: Штрихкод из карточки товара на момент добавления позиции
+    description: Штрихкод из карточки товара на момент добавления позиции
+  goodId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-one
+    label: Товар
+    description: "Товар (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  goodName:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Денормализованное название товара
+    description: Денормализованное название товара (макс. 200)
+  price:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Цена за единицу на момент оформления
+    description: Цена за единицу на момент оформления (>= 0)
+  priceSale:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Финальная цена за единицу с учетом скидки
+    description: Финальная цена за единицу с учетом скидки (>= 0)
+  quantity:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Продаваемое количество в учётных единицах товара
+    description: Продаваемое количество в учётных единицах товара (> 0)
+  soldWeightSource:
+    type: string
+    required: false
+    enum:
+      - weightedBarcode
+      - primaryScale
+      - manualLabel
+    unique: false
+    label: Источник количества весовой позиции
+    description: 'Источник количества весовой позиции (enum: "weightedBarcode",
+      "primaryScale", "manualLabel")'
+  vatRate:
+    type: number
+    required: true
+    unique: false
+    label: Ставка НДС
+    description: Ставка НДС (%)
+  taxAmount:
+    type: number
+    required: true
+    unique: false
+    label: Сумма НДС по позиции
+    description: Сумма НДС по позиции
+  sumWithoutDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма без скидки
+    description: Сумма без скидки (>= 0)
+  sumDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма скидки
+    description: Сумма скидки (>= 0)
+  sumWithDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма с учетом скидки
+    description: Сумма с учетом скидки (>= 0)
+  comment:
+    type: string
+    required: false
+    maxlength: 500
+    unique: false
+    label: Комментарий к позиции
+    description: Комментарий к позиции (макс. 500)
+  markCodes:
+    type: array
+    required: false
+    unique: false
+    label: Коды маркировки
+    description: Коды маркировки (CIS), если они применимы к позиции; поле необязательное
+    of:
+      type: string
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      orderId: 1
+      number: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        orderId:
+          $type: objectId
+        number:
+          $type: string
+        internalCode: null
+  - fields:
+      orderId: 1
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      packageForOrderLineId: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        packageForOrderLineId:
+          $type: objectId
+invariants: []

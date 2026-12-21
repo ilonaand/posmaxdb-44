@@ -1,0 +1,695 @@
+parent: sys:BaseEntity
+namespace: pos
+name: promoRuleSet
+description: Атомарный набор правил промо-движка (условия и эффекты), из которых
+  собираются версии кампаний.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ruleSetId:
+    type: string
+    required: true
+    unique: false
+    label: Бизнес-ID правила
+    description: Бизнес-ID правила
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование правила
+    description: Наименование правила
+  scope:
+    type: string
+    required: true
+    enum:
+      - item
+      - order
+    unique: false
+    label: Область применения
+    description: 'Область применения (enum: "item", "order")'
+  priority:
+    type: number
+    required: true
+    min: 0
+    integer: true
+    unique: false
+    label: Приоритет
+    description: Приоритет (>= 0, целое)
+  mutualExclusionGroup:
+    type: string
+    required: false
+    unique: false
+    label: Группа взаимоисключения
+    description: Группа взаимоисключения
+  conditions:
+    type: array
+    required: true
+    unique: false
+    label: Условия WHEN
+    description: Условия WHEN (структура pos:promoRuleSet.conditions[])
+    of:
+      type:
+        type: string
+        required: true
+        enum:
+          - orderTotalRange
+          - goodGroup
+          - good
+          - timeWindow
+          - quantity
+          - customerTier
+          - couponRequired
+          - manualApproval
+          - campaignTriggered
+          - customerAttribute
+          - channel
+          - balanceThreshold
+        unique: false
+        label: Тип условия
+        description: Тип условия (orderTotalRange, goodGroup, good, timeWindow,
+          quantity, customerTier, couponRequired, manualApproval,
+          campaignTriggered, customerAttribute, channel, balanceThreshold)
+      minAmount:
+        type: number
+        required: false
+        unique: false
+        label: Минимальная сумма чека
+        description: Минимальная сумма чека
+      maxAmount:
+        type: number
+        required: false
+        unique: false
+        label: Максимальная сумма чека
+        description: Максимальная сумма чека
+      goodGroupIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:GoodGroup
+        referenceType: many-to-many
+        label: Ограничение по группам товаров
+        description: "Ограничение по группам товаров (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      goodIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-many
+        label: Ограничение по товарам
+        description: "Ограничение по товарам (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      daysOfWeek:
+        type: array
+        required: false
+        unique: false
+        label: Дни недели для timeWindow
+        description: "Дни недели для timeWindow (enum: 1, 2, 3, 4, 5, 6, 7)"
+        of:
+          type: number
+          enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+      timeFrom:
+        type: string
+        required: false
+        match: ^(?:[01]\d|2[0-3]):[0-5]\d$
+        unique: false
+        label: Начало окна HH:mm
+        description: Начало окна HH:mm
+      timeTo:
+        type: string
+        required: false
+        match: ^(?:[01]\d|2[0-3]):[0-5]\d$
+        unique: false
+        label: Конец окна HH:mm
+        description: Конец окна HH:mm
+      minQty:
+        type: number
+        required: false
+        unique: false
+        label: Минимальное количество
+        description: Минимальное количество
+      maxQty:
+        type: number
+        required: false
+        unique: false
+        label: Максимальное количество
+        description: Максимальное количество
+      nthItem:
+        type: number
+        required: false
+        unique: false
+        label: Каждая N-я единица
+        description: Каждая N-я единица
+      tier:
+        type: string
+        required: false
+        unique: false
+        label: Требуемый уровень лояльности
+        description: Требуемый уровень лояльности
+      couponBatchId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: pos:couponBatch
+        referenceType: many-to-one
+        label: Требуемая серия купонов
+        description: "Требуемая серия купонов (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      requiredActionCode:
+        type: string
+        required: false
+        unique: false
+        label: Код ручного подтверждения
+        description: Код ручного подтверждения
+      triggeredByCampaignId:
+        type: string
+        required: false
+        unique: false
+        label: Бизнес-ID кампании-триггера
+        description: Бизнес-ID кампании-триггера; значение должно соответствовать
+          уникальному полю campaignId сущности pos:promoCampaign
+      attribute:
+        type: string
+        required: false
+        unique: false
+        label: Атрибут клиента для сравнения
+        description: Атрибут клиента для сравнения
+      operator:
+        type: string
+        required: false
+        unique: false
+        label: Оператор сравнения
+        description: Оператор сравнения
+      value:
+        type: mixed
+        required: false
+        unique: false
+        label: Значение сравнения
+        description: Значение сравнения
+  effects:
+    type: array
+    required: true
+    unique: false
+    label: Эффекты THEN
+    description: Эффекты THEN (структура pos:promoRuleSet.effects[])
+    of:
+      type:
+        type: string
+        required: true
+        enum:
+          - percentDiscount
+          - fixedDiscount
+          - specialPrice
+          - percentSurcharge
+          - fixedSurcharge
+          - freeItem
+          - buyXgetY
+          - bonusAccrual
+          - bonusDebit
+          - issueCoupon
+          - showNotification
+          - cashierHint
+          - printInstruction
+          - rejectSale
+          - ageVerification
+        unique: false
+        label: Тип эффекта
+        description: Тип эффекта (percentDiscount, fixedDiscount, specialPrice,
+          percentSurcharge, fixedSurcharge, freeItem, buyXgetY, bonusAccrual,
+          bonusDebit, issueCoupon, showNotification, cashierHint,
+          printInstruction, rejectSale, ageVerification)
+      percent:
+        type: number
+        required: false
+        unique: false
+        label: Процент скидки/наценки
+        description: Процент скидки/наценки
+      amount:
+        type: number
+        required: false
+        unique: false
+        label: Фиксированная сумма скидки/наценки
+        description: Фиксированная сумма скидки/наценки
+      specialPrice:
+        type: number
+        required: false
+        unique: false
+        label: Специальная цена
+        description: Специальная цена
+      giftGoodId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-one
+        label: Подарочный товар
+        description: "Подарочный товар (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      giftQuantity:
+        type: number
+        required: false
+        unique: false
+        label: Количество подарка
+        description: Количество подарка
+      points:
+        type: number
+        required: false
+        unique: false
+        label: Количество начисляемых баллов
+        description: Количество начисляемых баллов
+      maxPoints:
+        type: number
+        required: false
+        unique: false
+        label: Максимум списываемых баллов
+        description: Максимум списываемых баллов
+      couponBatchId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: pos:couponBatch
+        referenceType: many-to-one
+        label: Серия выдаваемого купона
+        description: "Серия выдаваемого купона (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      message:
+        type: string
+        required: false
+        unique: false
+        label: Текст уведомления
+        description: Текст уведомления
+      hintText:
+        type: string
+        required: false
+        unique: false
+        label: Подсказка кассиру
+        description: Подсказка кассиру
+      printTemplate:
+        type: string
+        required: false
+        unique: false
+        label: Шаблон печати
+        description: Шаблон печати
+      reason:
+        type: string
+        required: false
+        unique: false
+        label: Причина запрета продажи
+        description: Причина запрета продажи
+  guardrails:
+    type: object
+    required: false
+    unique: false
+    label: Ограничители
+    description: Ограничители (структура pos:promoRuleSet.guardrails)
+    of:
+      minPrice:
+        type: number
+        required: false
+        unique: false
+        label: Минимальная цена после скидки
+        description: Минимальная цена после скидки
+      maxDiscountPercent:
+        type: number
+        required: false
+        unique: false
+        label: Максимальный процент скидки
+        description: Максимальный процент скидки
+      maxDiscountAmount:
+        type: number
+        required: false
+        unique: false
+        label: Максимальная сумма скидки
+        description: Максимальная сумма скидки
+      excludeGoodIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-many
+        label: Исключенные товары
+        description: "Исключенные товары (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      excludeGoodGroupIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:GoodGroup
+        referenceType: many-to-many
+        label: Исключенные группы
+        description: "Исключенные группы (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      roundingMode:
+        type: string
+        required: false
+        enum:
+          - line
+          - receipt
+          - payment
+        unique: false
+        label: Уровень округления
+        description: 'Уровень округления (enum: "line", "receipt", "payment")'
+      roundingPrecision:
+        type: number
+        required: false
+        min: 0
+        max: 4
+        unique: false
+        label: Точность округления
+        description: Точность округления (0..4)
+  schemaVersion:
+    type: number
+    required: true
+    unique: false
+    label: Версия схемы
+    description: Версия схемы
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      ruleSetId: 1
+    options:
+      unique: true
+  - fields:
+      scope: 1
+      priority: -1
+invariants:
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: orderTotalRange
+    requiredOneOf:
+      - maxAmount
+      - minAmount
+    optionalFields:
+      - maxAmount
+      - minAmount
+    forbidUnlistedFields: true
+    note: At least one order total bound is required.
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: goodGroup
+    requiredFields:
+      - goodGroupIds
+    forbidUnlistedFields: true
+    note: Проверка наличия товаров из указанных групп
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: good
+    requiredFields:
+      - goodIds
+    forbidUnlistedFields: true
+    note: Проверка наличия указанных товаров
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: timeWindow
+    requiredOneOf:
+      - daysOfWeek
+      - timeFrom
+      - timeTo
+    optionalFields:
+      - daysOfWeek
+      - timeFrom
+      - timeTo
+    forbidUnlistedFields: true
+    note: Ограничение по дню недели и/или временному окну
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: quantity
+    requiredOneOf:
+      - maxQty
+      - minQty
+      - nthItem
+    optionalFields:
+      - maxQty
+      - minQty
+      - nthItem
+    forbidUnlistedFields: true
+    note: Ограничение по количеству или каждой N-й единице
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: customerTier
+    requiredFields:
+      - tier
+    forbidUnlistedFields: true
+    note: Проверка уровня лояльности
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: couponRequired
+    optionalFields:
+      - couponBatchId
+    forbidUnlistedFields: true
+    note: Without couponBatchId, any valid coupon satisfies the condition.
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: manualApproval
+    optionalFields:
+      - requiredActionCode
+    forbidUnlistedFields: true
+    note: Without requiredActionCode, any general manual approval is sufficient.
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: campaignTriggered
+    requiredFields:
+      - triggeredByCampaignId
+    forbidUnlistedFields: true
+    note: Срабатывание только после указанной кампании
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: customerAttribute
+    requiredFields:
+      - attribute
+      - operator
+      - value
+    forbidUnlistedFields: true
+    note: Сравнение произвольного атрибута клиента
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: channel
+    requiredFields:
+      - value
+    optionalFields:
+      - operator
+    forbidUnlistedFields: true
+    note: If operator is omitted, equality is implied.
+  - kind: conditionalFieldUsage
+    path: conditions[]
+    discriminatorField: type
+    discriminatorValue: balanceThreshold
+    requiredFields:
+      - operator
+      - value
+    forbidUnlistedFields: true
+    note: Сравнение текущего баланса или бонусов с порогом
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: percentDiscount
+    requiredFields:
+      - percent
+    forbidUnlistedFields: true
+    note: Процентная скидка
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: fixedDiscount
+    requiredFields:
+      - amount
+    forbidUnlistedFields: true
+    note: Фиксированная скидка
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: specialPrice
+    requiredFields:
+      - specialPrice
+    forbidUnlistedFields: true
+    note: Установка специальной цены
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: percentSurcharge
+    requiredFields:
+      - percent
+    forbidUnlistedFields: true
+    note: Процентная наценка
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: fixedSurcharge
+    requiredFields:
+      - amount
+    forbidUnlistedFields: true
+    note: Фиксированная наценка
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: freeItem
+    requiredFields:
+      - giftGoodId
+    optionalFields:
+      - giftQuantity
+    forbidUnlistedFields: true
+    note: If giftQuantity is omitted, one item is granted.
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: buyXgetY
+    requiredFields:
+      - giftGoodId
+      - giftQuantity
+    forbidUnlistedFields: true
+    note: Параметр X задается условиями, эффект описывает выдачу Y
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: bonusAccrual
+    requiredFields:
+      - points
+    forbidUnlistedFields: true
+    note: Начисление баллов
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: bonusDebit
+    requiredOneOf:
+      - maxPoints
+      - points
+    optionalFields:
+      - maxPoints
+      - points
+    forbidUnlistedFields: true
+    note: Списание или ограничение списания баллов
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: issueCoupon
+    requiredFields:
+      - couponBatchId
+    forbidUnlistedFields: true
+    note: Выпуск купона из указанной серии
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: showNotification
+    requiredFields:
+      - message
+    forbidUnlistedFields: true
+    note: Сообщение покупателю
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: cashierHint
+    requiredFields:
+      - hintText
+    forbidUnlistedFields: true
+    note: Подсказка кассиру
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: printInstruction
+    requiredFields:
+      - printTemplate
+    forbidUnlistedFields: true
+    note: Данные для печати
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: rejectSale
+    requiredFields:
+      - reason
+    forbidUnlistedFields: true
+    note: Причина запрета продажи
+  - kind: conditionalFieldUsage
+    path: effects[]
+    discriminatorField: type
+    discriminatorValue: ageVerification
+    forbidUnlistedFields: true
+    note: Требование проверки возраста без дополнительных параметров
+  - kind: referencedUniqueField
+    localField: conditions[].triggeredByCampaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: true
+    note: Бизнес-ID кампании-триггера; значение должно соответствовать уникальному
+      полю campaignId сущности pos:promoCampaign

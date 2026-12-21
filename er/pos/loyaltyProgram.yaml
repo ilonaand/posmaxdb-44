@@ -1,0 +1,317 @@
+parent: sys:BaseEntity
+namespace: pos
+name: loyaltyProgram
+description: "Конфигурация программы лояльности: тип программы, правила
+  начисления/списания и тировая логика."
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  programId:
+    type: string
+    required: true
+    unique: false
+    label: Бизнес-ID программы
+    description: Бизнес-ID программы
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование
+    description: Наименование
+  programType:
+    type: string
+    required: true
+    enum:
+      - discount
+      - accumulative
+      - monthly
+      - bonus
+    unique: false
+    label: Тип программы
+    description: 'Тип программы (enum: "discount", "accumulative", "monthly", "bonus")'
+  isActive:
+    type: boolean
+    required: true
+    unique: false
+    label: Активность
+    description: Активность
+  tierConfig:
+    type: object
+    required: true
+    unique: false
+    label: Конфигурация тиров
+    description: Конфигурация тиров (структура pos:loyaltyProgram.tierConfig)
+    of:
+      tiers:
+        type: array
+        required: true
+        unique: false
+        label: Уровни программы
+        description: Уровни программы
+        of:
+          name:
+            type: string
+            required: true
+            unique: false
+            label: Наименование уровня
+            description: Наименование уровня
+          thresholdAmount:
+            type: number
+            required: true
+            unique: false
+            label: Порог оборота/визитов
+            description: Порог оборота/визитов
+          discountPercent:
+            type: number
+            required: true
+            min: 0
+            max: 100
+            unique: false
+            label: Скидка уровня
+            description: Скидка уровня (0..100)
+          bonusMultiplier:
+            type: number
+            required: false
+            unique: false
+            label: Множитель начисления бонусов
+            description: Множитель начисления бонусов
+          canDowngrade:
+            type: boolean
+            required: false
+            unique: false
+            label: Разрешено понижение для данного уровня
+            description: Разрешено понижение для данного уровня; учитывается только когда
+              noDowngradePolicy не включен
+      recalcPeriod:
+        type: string
+        required: true
+        enum:
+          - lifetime
+          - month
+          - quarter
+          - year
+          - rolling30d
+        unique: false
+        label: Период пересчета
+        description: 'Период пересчета (enum: "lifetime", "month", "quarter", "year",
+          "rolling30d")'
+      noDowngradePolicy:
+        type: boolean
+        required: false
+        unique: false
+        label: Глобальный запрет понижения уровня
+        description: Глобальный запрет понижения уровня; при true флаги
+          tiers[].canDowngrade игнорируются
+  accrualConfig:
+    type: object
+    required: false
+    unique: false
+    label: Правила начисления
+    description: Правила начисления (структура pos:loyaltyProgram.accrualConfig)
+    of:
+      accrualType:
+        type: string
+        required: false
+        enum:
+          - spend
+          - visit
+          - item
+          - category
+        unique: false
+        label: Тип начисления
+        description: 'Тип начисления (enum: "spend", "visit", "item", "category")'
+      pointsPerUnit:
+        type: number
+        required: false
+        unique: false
+        label: Баллов за единицу
+        description: Баллов за единицу
+      unit:
+        type: number
+        required: false
+        unique: false
+        label: Единица расчета
+        description: Единица расчета
+      includedGoodGroupIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:GoodGroup
+        referenceType: many-to-many
+        label: Включенные группы
+        description: "Включенные группы (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      excludedGoodGroupIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:GoodGroup
+        referenceType: many-to-many
+        label: Исключенные группы
+        description: "Исключенные группы (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      includedGoodIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-many
+        label: Включенные товары
+        description: "Включенные товары (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      excludedGoodIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-many
+        label: Исключенные товары
+        description: "Исключенные товары (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+  redeemConfig:
+    type: object
+    required: false
+    unique: false
+    label: Правила списания
+    description: Правила списания (структура pos:loyaltyProgram.redeemConfig)
+    of:
+      pointValue:
+        type: number
+        required: false
+        unique: false
+        label: Стоимость 1 балла
+        description: Стоимость 1 балла
+      minBalance:
+        type: number
+        required: false
+        unique: false
+        label: Минимальный баланс для списания
+        description: Минимальный баланс для списания
+      maxRedeemPercent:
+        type: number
+        required: false
+        unique: false
+        label: Максимальный процент чека к оплате баллами
+        description: Максимальный процент чека к оплате баллами
+      maxRedeemAmount:
+        type: number
+        required: false
+        unique: false
+        label: Максимальная сумма списания
+        description: Максимальная сумма списания
+      redeemScope:
+        type: string
+        required: false
+        enum:
+          - order
+          - item
+        unique: false
+        label: Область списания
+        description: 'Область списания (enum: "order", "item")'
+      allowOnKiosk:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешено списание на SCO
+        description: Разрешено списание на SCO
+      offlinePolicy:
+        type: string
+        required: false
+        enum:
+          - deny
+          - earnOnly
+          - limitedRedeem
+        unique: false
+        label: Политика офлайн
+        description: 'Политика офлайн (enum: "deny", "earnOnly", "limitedRedeem")'
+  channelScope:
+    type: array
+    required: false
+    unique: false
+    label: Ограничения по каналам
+    description: Ограничения по каналам
+    of:
+      type: string
+  schemaVersion:
+    type: number
+    required: true
+    unique: false
+    label: Версия схемы
+    description: Версия схемы
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      programId: 1
+    options:
+      unique: true
+  - fields:
+      programType: 1
+      isActive: 1
+invariants:
+  - kind: conditionalFieldSuppression
+    whenField: tierConfig.noDowngradePolicy
+    whenEquals: true
+    suppressedField: tierConfig.tiers[].canDowngrade
+    note: Глобальный запрет понижения уровня; при true флаги tiers[].canDowngrade
+      игнорируются

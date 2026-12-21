@@ -1,0 +1,128 @@
+parent: sys:BaseEntity
+namespace: pos
+name: giftCardLedger
+description: Неретушируемый финансовый журнал операций по подарочной карте с
+  пересчетом остатка (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  entryId:
+    type: string
+    required: true
+    unique: false
+    label: ID записи
+    description: ID записи
+  cardNumber:
+    type: string
+    required: true
+    unique: false
+    label: Номер карты
+    description: Номер карты; значение должно соответствовать уникальному полю
+      cardNumber сущности pos:giftCard
+  entryType:
+    type: string
+    required: true
+    enum:
+      - issue
+      - activate
+      - reload
+      - redeem
+      - refund
+      - expire
+      - block
+      - replacement
+    unique: false
+    label: Тип операции
+    description: 'Тип операции (enum: "issue", "activate", "reload", "redeem",
+      "refund", "expire", "block", "replacement")'
+  amount:
+    type: number
+    required: true
+    unique: false
+    label: Сумма операции
+    description: Сумма операции
+  balanceAfter:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Баланс после операции
+    description: Баланс после операции (>= 0)
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  userId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Оператор
+    description: "Оператор (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  metadata:
+    type: object
+    required: false
+    unique: false
+    label: Метаданные
+    description: Метаданные (структура pos:giftCardLedger.metadata)
+    of:
+      reason:
+        type: string
+        required: false
+        unique: false
+        label: Причина операции
+        description: Причина операции (например, refund, block)
+      replacementCardNumber:
+        type: string
+        required: false
+        unique: false
+        label: Номер карты-замены
+        description: Номер карты-замены
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      entryId: 1
+    options:
+      unique: true
+  - fields:
+      cardNumber: 1
+      createdAt: -1
+  - fields:
+      receiptId: 1
+invariants:
+  - kind: referencedUniqueField
+    localField: cardNumber
+    referencesEntity: pos:giftCard
+    referencedField: cardNumber
+    optional: false
+    note: Номер карты; значение должно соответствовать уникальному полю cardNumber
+      сущности pos:giftCard

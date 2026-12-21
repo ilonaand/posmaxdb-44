@@ -1,0 +1,93 @@
+parent: sys:BaseEntity
+namespace: pos
+name: catalogSyncJournal
+description: Долговечный результат одной идемпотентной попытки синхронизации
+  каталога. Запись не содержит секрет API-ключа или полное исходное тело
+  каталога.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  requestId:
+    type: string
+    required: true
+    unique: false
+    label: Стабильный идентификатор запроса
+    description: Стабильный идентификатор запроса
+  servicePointId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:servicePoint
+    referenceType: many-to-one
+    label: Точка обслуживания
+    description: "Точка обслуживания (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  requestDigest:
+    type: string
+    required: true
+    unique: false
+    label: Отпечаток нормализованного тела для проверки повторов
+    description: Отпечаток нормализованного тела для проверки повторов
+  mode:
+    type: string
+    required: true
+    enum:
+      - full
+      - upsertAbsolute
+      - upsertOnly
+    unique: false
+    label: Режим
+    description: 'Режим (enum: "full", "upsertAbsolute", "upsertOnly")'
+  status:
+    type: string
+    required: true
+    enum:
+      - processing
+      - completed
+      - failed
+    unique: false
+    label: Состояние
+    description: 'Состояние (enum: "processing", "completed", "failed")'
+  counts:
+    type: mixed
+    required: false
+    unique: false
+    label: Сохранённые счётчики результата
+    description: Сохранённые счётчики результата; структура намеренно зависит от
+      версии интеграционного ответа
+  response:
+    type: mixed
+    required: false
+    unique: false
+    label: Сохранённый безопасный ответ для точного повтора
+    description: Сохранённый безопасный ответ для точного повтора; структура
+      намеренно зависит от версии API
+  startedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Начало обработки
+    description: Начало обработки
+  completedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Завершение обработки
+    description: Завершение обработки
+indexes:
+  - fields:
+      requestId: 1
+    options:
+      unique: true
+  - fields:
+      servicePointId: 1
+      startedAt: -1
+  - fields:
+      status: 1
+      startedAt: -1
+invariants: []

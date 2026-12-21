@@ -1,0 +1,120 @@
+parent: sys:BaseEntity
+namespace: pos
+name: paymentType
+description: Конкретный тип оплаты, применяемый в чеке; задает фискальные и
+  операционные правила платежа.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  paymentFormId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:paymentForm
+    referenceType: many-to-one
+    label: Форма оплаты
+    description: "Форма оплаты (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  sortNumber:
+    type: number
+    required: true
+    min: 1
+    unique: false
+    label: Порядковый номер
+    description: Порядковый номер (>= 1)
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование
+    description: Наименование (макс. 200)
+  typeCode:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код фискализации
+    description: Код фискализации (макс. 20)
+  isNonFiscal:
+    type: boolean
+    required: false
+    unique: false
+    label: Нефискальный тип
+    description: Нефискальный тип
+  isAccurateSum:
+    type: boolean
+    required: false
+    unique: false
+    label: Оплата без сдачи
+    description: Оплата без сдачи
+  mayCombine:
+    type: boolean
+    required: false
+    unique: false
+    label: Можно комбинировать
+    description: Можно комбинировать
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      paymentFormId: 1
+      sortNumber: 1
+    options:
+      unique: true
+invariants: []

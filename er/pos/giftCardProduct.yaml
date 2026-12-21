@@ -1,0 +1,221 @@
+parent: sys:BaseEntity
+namespace: pos
+name: giftCardProduct
+description: "Шаблон продукта подарочной карты/сертификата: номиналы, сроки
+  продажи/погашения и товарные ограничения."
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  productId:
+    type: string
+    required: true
+    unique: false
+    label: ID типа карты
+    description: ID типа карты
+  kind:
+    type: string
+    required: true
+    enum:
+      - certificate
+      - gift_card
+    unique: false
+    label: Тип
+    description: 'Тип (enum: "certificate", "gift_card")'
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование
+    description: Наименование
+  nominalRules:
+    type: object
+    required: true
+    unique: false
+    label: Номиналы
+    description: Номиналы (структура pos:giftCardProduct.nominalRules)
+    of:
+      fixedAmounts:
+        type: array
+        required: false
+        unique: false
+        label: Фиксированные номиналы
+        description: Фиксированные номиналы
+        of:
+          type: number
+      minAmount:
+        type: number
+        required: false
+        unique: false
+        label: Минимальный номинал
+        description: Минимальный номинал
+      maxAmount:
+        type: number
+        required: false
+        unique: false
+        label: Максимальный номинал
+        description: Максимальный номинал
+      allowReload:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешено пополнение
+        description: Разрешено пополнение
+  salePeriod:
+    type: object
+    required: true
+    unique: false
+    label: Период продажи
+    description: Период продажи (структура pos:giftCardProduct.salePeriod)
+    of:
+      fromDate:
+        type: timestamp
+        required: true
+        unique: false
+        label: Начало продажи
+        description: Начало продажи
+      toDate:
+        type: timestamp
+        required: true
+        unique: false
+        label: Окончание продажи
+        description: Окончание продажи
+  redeemPeriod:
+    type: object
+    required: true
+    unique: false
+    label: Период погашения
+    description: Период погашения (структура pos:giftCardProduct.redeemPeriod)
+    of:
+      daysFromActivation:
+        type: number
+        required: false
+        unique: false
+        label: Срок действия в днях от активации
+        description: Срок действия в днях от активации
+      fixedExpiryDate:
+        type: timestamp
+        required: false
+        unique: false
+        label: Фиксированная дата истечения
+        description: Фиксированная дата истечения
+  allowedGoodGroupIds:
+    type: array
+    required: false
+    unique: false
+    referencesEntity: sys-ref:GoodGroup
+    referenceType: many-to-many
+    label: Разрешенные группы
+    description: "Разрешенные группы (поле для отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  excludedGoodGroupIds:
+    type: array
+    required: false
+    unique: false
+    referencesEntity: sys-ref:GoodGroup
+    referenceType: many-to-many
+    label: Исключенные группы
+    description: "Исключенные группы (поле для отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  allowedGoodIds:
+    type: array
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-many
+    label: Разрешенные товары
+    description: "Разрешенные товары (поле для отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  channelRules:
+    type: array
+    required: false
+    unique: false
+    label: Каналы
+    description: Каналы
+    of:
+      type: string
+  usageMode:
+    type: string
+    required: true
+    enum:
+      - single
+      - multiple
+    unique: false
+    label: Режим использования
+    description: 'Режим использования (enum: "single", "multiple")'
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  schemaVersion:
+    type: number
+    required: true
+    unique: false
+    label: Версия схемы
+    description: Версия схемы
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      productId: 1
+    options:
+      unique: true
+invariants: []

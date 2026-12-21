@@ -1,0 +1,169 @@
+parent: sys:BaseEntity
+namespace: pos
+name: couponBatch
+description: Серия генерации купонов с общими параметрами срока действия и
+  политики использования.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  batchId:
+    type: string
+    required: true
+    unique: false
+    label: ID серии
+    description: ID серии
+  campaignId:
+    type: string
+    required: false
+    unique: false
+    label: Бизнес-ID привязанной кампании
+    description: Бизнес-ID привязанной кампании; значение должно соответствовать
+      уникальному полю campaignId сущности pos:promoCampaign
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование
+    description: Наименование
+  prefix:
+    type: string
+    required: false
+    unique: false
+    label: Префикс
+    description: Префикс
+  format:
+    type: string
+    required: true
+    enum:
+      - alphanumeric8
+      - numeric6
+      - custom
+    unique: false
+    label: "Формат: alphanumeric8/numeric6/custom"
+    description: "Формат: alphanumeric8/numeric6/custom"
+  totalCount:
+    type: number
+    required: false
+    unique: false
+    label: План кол-ва
+    description: План кол-ва
+  generatedCount:
+    type: number
+    required: true
+    unique: false
+    label: Сгенерировано
+    description: Сгенерировано
+  validFrom:
+    type: timestamp
+    required: true
+    unique: false
+    label: Начало действия
+    description: Начало действия
+  validTo:
+    type: timestamp
+    required: true
+    unique: false
+    label: Конец действия
+    description: Конец действия
+  usagePolicy:
+    type: object
+    required: true
+    unique: false
+    label: Политика использования
+    description: Политика использования (структура pos:couponBatch.usagePolicy)
+    of:
+      isReusable:
+        type: boolean
+        required: true
+        unique: false
+        label: Многоразовый купон
+        description: Многоразовый купон
+      maxUsesPerCoupon:
+        type: number
+        required: false
+        unique: false
+        label: Максимум применений одного купона
+        description: Максимум применений одного купона
+      maxUsesPerOrder:
+        type: number
+        required: false
+        unique: false
+        label: Максимум купонов в одном чеке
+        description: Максимум купонов в одном чеке
+      maxUsesPerCustomer:
+        type: number
+        required: false
+        unique: false
+        label: Максимум применений на клиента
+        description: Максимум применений на клиента
+      requiresCustomerBinding:
+        type: boolean
+        required: true
+        unique: false
+        label: Требуется привязка к клиенту
+        description: Требуется привязка к клиенту
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      batchId: 1
+    options:
+      unique: true
+  - fields:
+      campaignId: 1
+invariants:
+  - kind: referencedUniqueField
+    localField: campaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: true
+    note: Бизнес-ID привязанной кампании; значение должно соответствовать
+      уникальному полю campaignId сущности pos:promoCampaign

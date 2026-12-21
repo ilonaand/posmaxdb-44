@@ -1,0 +1,44 @@
+target: sys-ref:GoodGroup
+collection: GoodGroup
+attributes:
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  isAgeRestricted:
+    type: boolean
+    required: false
+    unique: false
+    label: Возрастное ограничение группы
+    description: Возрастное ограничение группы
+  minAge:
+    type: number
+    required: false
+    min: 0
+    max: 150
+    integer: true
+    unique: false
+    label: Мин. возраст
+    description: Мин. возраст (0..150, целое)
+  disabledInPos:
+    type: boolean
+    required: false
+    unique: false
+    label: Группа скрыта в POS
+    description: Группа скрыта в POS
+indexes:
+  - fields:
+      isAgeRestricted: 1
+  - fields:
+      disabledInPos: 1
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+invariants: []

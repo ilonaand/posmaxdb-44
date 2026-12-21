@@ -1,0 +1,139 @@
+parent: sys:BaseEntity
+namespace: pos
+name: deviceTransactionCounter
+description: Счётчик транзакций устройств (в первую очередь платежных
+  терминалов, при необходимости и других типов устройств) (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  deviceId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:device
+    referenceType: many-to-one
+    label: Устройство
+    description: "Устройство (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  type:
+    type: string
+    required: true
+    maxlength: 80
+    unique: false
+    label: Тип транзакции
+    description: Тип транзакции (макс. 80)
+  terminalCode:
+    type: string
+    required: true
+    maxlength: 20
+    unique: false
+    label: Код POS-терминала
+    description: Код POS-терминала (макс. 20)
+  shiftNumber:
+    type: string
+    required: true
+    maxlength: 20
+    unique: false
+    label: Номер смены
+    description: Номер смены (макс. 20)
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  transactionNumber:
+    type: number
+    required: true
+    min: 1
+    integer: true
+    unique: false
+    label: Порядковый номер транзакции на кассе в смену
+    description: Порядковый номер транзакции на кассе в смену (>= 1, целое; уникален
+      в пределах пары terminalCode + shiftNumber)
+  receiptNumber:
+    type: string
+    required: false
+    maxlength: 60
+    unique: false
+    label: Номер чека платёжного терминала
+    description: Номер чека платёжного терминала (макс. 60)
+  date:
+    type: timestamp
+    required: true
+    unique: false
+    label: Календарная дата транзакции без времени
+    description: Календарная дата транзакции без времени
+  time:
+    type: string
+    required: true
+    match: ^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+    unique: false
+    label: Время HH:mm:ss
+    description: Время HH:mm:ss
+  pan:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Номер карты
+    description: Номер карты (макс. 20)
+  currencyId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Currency
+    referenceType: many-to-one
+    label: Валюта транзакции
+    description: "Валюта транзакции (поле для отображения: alphabeticCode)"
+    displayedFields:
+      - field: alphabeticCode
+  authorizationCode:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код авторизации
+    description: Код авторизации (макс. 20)
+  responseCode:
+    type: string
+    required: false
+    maxlength: 8
+    unique: false
+    label: Код авторизации
+    description: Код авторизации (макс. 8)
+  transactionAmount:
+    type: number
+    required: false
+    min: 1
+    integer: true
+    unique: false
+    label: Сумма транзакции, сотые валюты
+    description: Сумма транзакции, сотые валюты (>= 1, целое)
+  receiptAnnulment:
+    type: boolean
+    required: false
+    unique: false
+    label: Аннулирование чека
+    description: Аннулирование чека
+indexes:
+  - fields:
+      deviceId: 1
+      date: -1
+  - fields:
+      terminalCode: 1
+      shiftNumber: 1
+      transactionNumber: 1
+    options:
+      unique: true
+invariants: []

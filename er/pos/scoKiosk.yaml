@@ -1,0 +1,654 @@
+parent: sys:BaseEntity
+namespace: pos
+name: scoKiosk
+description: "Конфигурация киоска: режим оборудования, языки и темы, кассир,
+  прайсы и способы оплаты."
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Стабильный внутренний код установки для интеграций и отчётов
+    description: Стабильный внутренний код установки для интеграций и отчётов (макс. 50)
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование киоска
+    description: Наименование киоска
+  scoKioskTypeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoKioskType
+    referenceType: many-to-one
+    label: Тип киоска
+    description: "Тип киоска (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Ссылка на терминал
+    description: "Ссылка на терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  serviceUserId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Служебная учётная запись кассира установки
+    description: "Служебная учётная запись кассира установки (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  location:
+    type: string
+    required: false
+    maxlength: 500
+    unique: false
+    label: Расположение
+    description: Расположение (макс. 500)
+  operationMode:
+    type: string
+    required: true
+    enum:
+      - hardware
+      - emulation
+    unique: false
+    label: Режим оборудования установки
+    description: 'Режим оборудования установки (enum: "hardware", "emulation")'
+  defaultLanguage:
+    type: string
+    required: true
+    enum:
+      - aa
+      - ab
+      - ae
+      - af
+      - ak
+      - am
+      - an
+      - ar
+      - as
+      - av
+      - ay
+      - az
+      - ba
+      - be
+      - bg
+      - bi
+      - bm
+      - bn
+      - bo
+      - br
+      - bs
+      - ca
+      - ce
+      - ch
+      - co
+      - cr
+      - cs
+      - cu
+      - cv
+      - cy
+      - da
+      - de
+      - dv
+      - dz
+      - ee
+      - el
+      - en
+      - eo
+      - es
+      - et
+      - eu
+      - fa
+      - ff
+      - fi
+      - fj
+      - fo
+      - fr
+      - fy
+      - ga
+      - gd
+      - gl
+      - gn
+      - gu
+      - gv
+      - ha
+      - he
+      - hi
+      - ho
+      - hr
+      - ht
+      - hu
+      - hy
+      - hz
+      - ia
+      - id
+      - ie
+      - ig
+      - ii
+      - ik
+      - io
+      - is
+      - it
+      - iu
+      - ja
+      - jv
+      - ka
+      - kg
+      - ki
+      - kj
+      - kk
+      - kl
+      - km
+      - kn
+      - ko
+      - kr
+      - ks
+      - ku
+      - kv
+      - kw
+      - ky
+      - la
+      - lb
+      - lg
+      - li
+      - ln
+      - lo
+      - lt
+      - lu
+      - lv
+      - mg
+      - mh
+      - mi
+      - mk
+      - ml
+      - mn
+      - mr
+      - ms
+      - mt
+      - my
+      - na
+      - nb
+      - nd
+      - ne
+      - ng
+      - nl
+      - nn
+      - no
+      - nr
+      - nv
+      - ny
+      - oc
+      - oj
+      - om
+      - or
+      - os
+      - pa
+      - pi
+      - pl
+      - ps
+      - pt
+      - qu
+      - rm
+      - rn
+      - ro
+      - ru
+      - rw
+      - sa
+      - sc
+      - sd
+      - se
+      - sg
+      - sh
+      - si
+      - sk
+      - sl
+      - sm
+      - sn
+      - so
+      - sq
+      - sr
+      - ss
+      - st
+      - su
+      - sv
+      - sw
+      - ta
+      - te
+      - tg
+      - th
+      - ti
+      - tk
+      - tl
+      - tn
+      - to
+      - tr
+      - ts
+      - tt
+      - tw
+      - ty
+      - ug
+      - uk
+      - ur
+      - uz
+      - ve
+      - vi
+      - vo
+      - wa
+      - wo
+      - xh
+      - yi
+      - yo
+      - za
+      - zh
+      - zu
+    unique: false
+    label: Код языка по ISO 639-1
+    description: Код языка по ISO 639-1 (2 строчные латинские буквы)
+  supportedLanguages:
+    type: array
+    required: true
+    unique: false
+    label: Поддерживаемые коды языков по ISO 639-1
+    description: "Поддерживаемые коды языков по ISO 639-1 (каждый элемент: 2
+      строчные латинские буквы)"
+    of:
+      type: string
+      enum:
+        - aa
+        - ab
+        - ae
+        - af
+        - ak
+        - am
+        - an
+        - ar
+        - as
+        - av
+        - ay
+        - az
+        - ba
+        - be
+        - bg
+        - bi
+        - bm
+        - bn
+        - bo
+        - br
+        - bs
+        - ca
+        - ce
+        - ch
+        - co
+        - cr
+        - cs
+        - cu
+        - cv
+        - cy
+        - da
+        - de
+        - dv
+        - dz
+        - ee
+        - el
+        - en
+        - eo
+        - es
+        - et
+        - eu
+        - fa
+        - ff
+        - fi
+        - fj
+        - fo
+        - fr
+        - fy
+        - ga
+        - gd
+        - gl
+        - gn
+        - gu
+        - gv
+        - ha
+        - he
+        - hi
+        - ho
+        - hr
+        - ht
+        - hu
+        - hy
+        - hz
+        - ia
+        - id
+        - ie
+        - ig
+        - ii
+        - ik
+        - io
+        - is
+        - it
+        - iu
+        - ja
+        - jv
+        - ka
+        - kg
+        - ki
+        - kj
+        - kk
+        - kl
+        - km
+        - kn
+        - ko
+        - kr
+        - ks
+        - ku
+        - kv
+        - kw
+        - ky
+        - la
+        - lb
+        - lg
+        - li
+        - ln
+        - lo
+        - lt
+        - lu
+        - lv
+        - mg
+        - mh
+        - mi
+        - mk
+        - ml
+        - mn
+        - mr
+        - ms
+        - mt
+        - my
+        - na
+        - nb
+        - nd
+        - ne
+        - ng
+        - nl
+        - nn
+        - no
+        - nr
+        - nv
+        - ny
+        - oc
+        - oj
+        - om
+        - or
+        - os
+        - pa
+        - pi
+        - pl
+        - ps
+        - pt
+        - qu
+        - rm
+        - rn
+        - ro
+        - ru
+        - rw
+        - sa
+        - sc
+        - sd
+        - se
+        - sg
+        - sh
+        - si
+        - sk
+        - sl
+        - sm
+        - sn
+        - so
+        - sq
+        - sr
+        - ss
+        - st
+        - su
+        - sv
+        - sw
+        - ta
+        - te
+        - tg
+        - th
+        - ti
+        - tk
+        - tl
+        - tn
+        - to
+        - tr
+        - ts
+        - tt
+        - tw
+        - ty
+        - ug
+        - uk
+        - ur
+        - uz
+        - ve
+        - vi
+        - vo
+        - wa
+        - wo
+        - xh
+        - yi
+        - yo
+        - za
+        - zh
+        - zu
+  defaultTheme:
+    type: string
+    required: true
+    enum:
+      - dark
+      - light
+    unique: false
+    label: Тема магазина по умолчанию
+    description: 'Тема магазина по умолчанию (enum: "dark", "light")'
+  supportedThemes:
+    type: array
+    required: true
+    unique: false
+    label: Разрешённые темы
+    description: 'Разрешённые темы; каждый элемент enum: "dark", "light"'
+    of:
+      type: string
+      enum:
+        - dark
+        - light
+  priceListBindings:
+    type: array
+    required: true
+    minItems: 1
+    uniqueItemProperties:
+      - role
+    unique: false
+    label: Привязки ролей установки к pos:priceList.internalCode
+    description: Привязки ролей установки к pos:priceList.internalCode (структура
+      pos:scoKiosk.priceListBindings[]); массив непустой
+    of:
+      role:
+        type: string
+        required: true
+        maxlength: 50
+        unique: false
+        label: Роль прайса внутри установки
+        description: Роль прайса внутри установки (макс. 50); уникальна в массиве киоска
+      priceListInternalCode:
+        type: string
+        required: true
+        maxlength: 50
+        unique: false
+        label: Код прайса торговой точки терминала, соответствует
+          pos:priceList.internalCode
+        description: Код прайса торговой точки терминала, соответствует
+          pos:priceList.internalCode (макс. 50)
+  allowedPaymentTypeIds:
+    type: array
+    required: true
+    minItems: 1
+    unique: false
+    referencesEntity: pos:paymentType
+    referenceType: many-to-many
+    label: Непустой список разрешённых на этой установке способов оплаты
+    description: "Непустой список разрешённых на этой установке способов оплаты;
+      доступность дополнительно пересекается с политикой и исправным
+      оборудованием (поле для отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  weightBarcodeLayoutIds:
+    type: array
+    required: false
+    unique: false
+    referencesEntity: pos:weightBarcodeLayout
+    referenceType: many-to-many
+    label: Разрешённые раскладки весовых этикеток в порядке приоритета
+    description: "Разрешённые раскладки весовых этикеток в порядке приоритета (поле
+      для отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  multiDepotPriceChoice:
+    type: string
+    required: false
+    default: manual
+    enum:
+      - manual
+      - firstAllowed
+    unique: false
+    label: Режим выбора цены по подразделению
+    description: 'Режим выбора цены по подразделению (enum: "manual",
+      "firstAllowed", по умолчанию "manual")'
+  goodsToleranceMode:
+    type: number
+    required: true
+    default: 1
+    min: 1
+    integer: true
+    unique: false
+    label: Номер базового набора допусков киоска в pos:scoWeightToleranceBand.mode
+    description: Номер базового набора допусков киоска в
+      pos:scoWeightToleranceBand.mode (целое ≥ 1, по умолчанию 1)
+  allowedOwnBagWeightG:
+    type: number
+    required: false
+    min: 0
+    integer: true
+    unique: false
+    label: Допустимая масса собственного пакета в граммах
+    description: Допустимая масса собственного пакета в граммах (целое ≥ 0)
+  showBagChoiceScreen:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак доступности выбора пакета на киоске
+    description: Признак доступности выбора пакета на киоске
+  allowRemoteWeightMismatchConfirm:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак разрешённого дистанционного подтверждения расхождения веса или
+      внесения эталона
+    description: Признак разрешённого дистанционного подтверждения расхождения веса
+      или внесения эталона
+  kioskPolicyId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:kioskPolicy
+    referenceType: many-to-one
+    label: Политика ограничений
+    description: "Политика ограничений (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+  - fields:
+      name: 1
+  - fields:
+      terminalId: 1
+invariants:
+  - kind: fieldMembership
+    memberField: defaultLanguage
+    setField: supportedLanguages
+    memberCardinality: scalar
+  - kind: fieldMembership
+    memberField: defaultTheme
+    setField: supportedThemes
+    memberCardinality: scalar

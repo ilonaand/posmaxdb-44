@@ -1,0 +1,155 @@
+target: sys-ref:Good
+collection: Good
+attributes:
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  weightCode:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код для весового штрихкода
+    description: Код для весового штрихкода (макс. 20)
+  GTIN:
+    type: string
+    required: false
+    minlength: 8
+    maxlength: 14
+    unique: false
+    label: EAN/UPC
+    description: EAN/UPC (8..14)
+  isMarked:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак маркируемого товара
+    description: Признак маркируемого товара
+  isFractional:
+    type: boolean
+    required: false
+    unique: false
+    label: Весовой/дробный товар
+    description: Весовой/дробный товар
+  isBag:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак магазинного пакета, продаваемого как отдельный товар
+    description: Признак магазинного пакета, продаваемого как отдельный товар
+  isSpecFood:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак спецпитания
+    description: Признак спецпитания
+  specFoodQuantity:
+    type: number
+    required: false
+    min: 5e-324
+    integer: true
+    unique: false
+    label: Кол-во порций спецпитания
+    description: Кол-во порций спецпитания (> 0, целое)
+  grossWeight:
+    type: number
+    required: false
+    min: 1
+    integer: true
+    unique: false
+    label: Масса брутто единицы товара в граммах
+    description: Масса брутто единицы товара в граммах (целое ≥ 1)
+  scoGrossWeight:
+    type: number
+    required: false
+    min: 5e-324
+    integer: true
+    unique: false
+    label: Последнее эталонное измерение брутто на киоске, граммы
+    description: Последнее эталонное измерение брутто на киоске, граммы (> 0, целое)
+  expectedWeight:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Эталонная масса одной учётной единицы в граммах
+    description: Эталонная масса одной учётной единицы в граммах (≥ 0). Ноль или
+      отсутствие значения означает, что эталон не задан
+  toleranceMode:
+    type: number
+    required: false
+    min: 1
+    integer: true
+    unique: false
+    label: Номер набора допусков товара в pos:scoWeightToleranceBand.mode
+    description: Номер набора допусков товара в pos:scoWeightToleranceBand.mode (целое ≥ 1)
+  weightTolerance:
+    type: number
+    required: false
+    min: 0
+    decimalScale: 1
+    unique: false
+    label: Индивидуальный допуск массы товара в граммах
+    description: Индивидуальный допуск массы товара в граммах (≥ 0, точность 0,1 г)
+  packageWeight:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Масса неснимаемой упаковки весового товара в граммах
+    description: Масса неснимаемой упаковки весового товара в граммах (≥ 0)
+  isAgeRestricted:
+    type: boolean
+    required: false
+    unique: false
+    label: Возрастное ограничение на уровне товара
+    description: Возрастное ограничение на уровне товара (дополняет группу)
+  minAge:
+    type: number
+    required: false
+    min: 0
+    max: 150
+    integer: true
+    unique: false
+    label: Мин. возраст
+    description: Мин. возраст (0..150, целое); при совпадении с группой — максимум
+  disabledInPos:
+    type: boolean
+    required: false
+    unique: false
+    label: Товар скрыт в POS
+    description: Товар скрыт в POS
+  quantityRequired:
+    type: boolean
+    required: false
+    default: false
+    unique: false
+    label: Признак ручного ввода количества товара
+    description: Признак ручного ввода количества товара (по умолчанию false)
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      GTIN: 1
+    options:
+      sparse: true
+  - fields:
+      weightCode: 1
+    options:
+      partialFilterExpression:
+        weightCode:
+          $type: string
+  - fields:
+      isAgeRestricted: 1
+  - fields:
+      disabledInPos: 1
+invariants: []

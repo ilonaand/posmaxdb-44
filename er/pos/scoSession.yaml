@@ -1,0 +1,524 @@
+parent: sys:BaseEntity
+namespace: pos
+name: scoSession
+description: "Жизненный цикл покупки на SCO от старта до завершения/отмены с
+  телеметрией и ограниченной контрольной точкой восстановления. Финансовая
+  истина остаётся в заказе, чеке, оплатах и `pos:paymentAttempt`: сессия не
+  дублирует суммы, ответы провайдера или секреты устройств."
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ul_id:
+    type: string
+    required: true
+    unique: true
+    label: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+    description: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+  scoKioskId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoKiosk
+    referenceType: many-to-one
+    label: Киоск
+    description: "Киоск (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  customerId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Клиент
+    description: "Клиент (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  loyaltyAccountId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:loyaltyAccount
+    referenceType: many-to-one
+    label: Выбранный счёт лояльности
+    description: "Выбранный счёт лояльности (поле для отображения: cardToken)"
+    displayedFields:
+      - field: cardToken
+  orderId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:order
+    referenceType: many-to-one
+    label: Заказ, созданный в рамках SCO-сессии
+    description: "Заказ, созданный в рамках SCO-сессии (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Итоговый чек
+    description: "Итоговый чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  language:
+    type: string
+    required: true
+    enum:
+      - aa
+      - ab
+      - ae
+      - af
+      - ak
+      - am
+      - an
+      - ar
+      - as
+      - av
+      - ay
+      - az
+      - ba
+      - be
+      - bg
+      - bi
+      - bm
+      - bn
+      - bo
+      - br
+      - bs
+      - ca
+      - ce
+      - ch
+      - co
+      - cr
+      - cs
+      - cu
+      - cv
+      - cy
+      - da
+      - de
+      - dv
+      - dz
+      - ee
+      - el
+      - en
+      - eo
+      - es
+      - et
+      - eu
+      - fa
+      - ff
+      - fi
+      - fj
+      - fo
+      - fr
+      - fy
+      - ga
+      - gd
+      - gl
+      - gn
+      - gu
+      - gv
+      - ha
+      - he
+      - hi
+      - ho
+      - hr
+      - ht
+      - hu
+      - hy
+      - hz
+      - ia
+      - id
+      - ie
+      - ig
+      - ii
+      - ik
+      - io
+      - is
+      - it
+      - iu
+      - ja
+      - jv
+      - ka
+      - kg
+      - ki
+      - kj
+      - kk
+      - kl
+      - km
+      - kn
+      - ko
+      - kr
+      - ks
+      - ku
+      - kv
+      - kw
+      - ky
+      - la
+      - lb
+      - lg
+      - li
+      - ln
+      - lo
+      - lt
+      - lu
+      - lv
+      - mg
+      - mh
+      - mi
+      - mk
+      - ml
+      - mn
+      - mr
+      - ms
+      - mt
+      - my
+      - na
+      - nb
+      - nd
+      - ne
+      - ng
+      - nl
+      - nn
+      - no
+      - nr
+      - nv
+      - ny
+      - oc
+      - oj
+      - om
+      - or
+      - os
+      - pa
+      - pi
+      - pl
+      - ps
+      - pt
+      - qu
+      - rm
+      - rn
+      - ro
+      - ru
+      - rw
+      - sa
+      - sc
+      - sd
+      - se
+      - sg
+      - sh
+      - si
+      - sk
+      - sl
+      - sm
+      - sn
+      - so
+      - sq
+      - sr
+      - ss
+      - st
+      - su
+      - sv
+      - sw
+      - ta
+      - te
+      - tg
+      - th
+      - ti
+      - tk
+      - tl
+      - tn
+      - to
+      - tr
+      - ts
+      - tt
+      - tw
+      - ty
+      - ug
+      - uk
+      - ur
+      - uz
+      - ve
+      - vi
+      - vo
+      - wa
+      - wo
+      - xh
+      - yi
+      - yo
+      - za
+      - zh
+      - zu
+    unique: false
+    label: Код языка интерфейса по ISO 639-1
+    description: Код языка интерфейса по ISO 639-1 (2 строчные латинские буквы)
+  theme:
+    type: string
+    required: true
+    enum:
+      - dark
+      - light
+    unique: false
+    label: Тема этой покупки
+    description: 'Тема этой покупки (enum: "dark", "light"); выбирается из
+      pos:scoKiosk.supportedThemes'
+  workflowId:
+    type: string
+    required: true
+    maxlength: 80
+    unique: false
+    label: Стабильный ID сценария, которому принадлежит контрольная точка
+    description: Стабильный ID сценария, которому принадлежит контрольная точка (макс. 80)
+  workflowVersion:
+    type: number
+    required: true
+    min: 5e-324
+    integer: true
+    unique: false
+    label: Версия сценария восстановления
+    description: Версия сценария восстановления (> 0, целое)
+  workflowState:
+    type: string
+    required: true
+    maxlength: 80
+    unique: false
+    label: Текущий безопасный шаг сценария
+    description: Текущий безопасный шаг сценария (макс. 80)
+  stateRevision:
+    type: number
+    required: true
+    min: 5e-324
+    integer: true
+    unique: false
+    label: Монотонная ревизия контрольной точки
+    description: Монотонная ревизия контрольной точки (> 0, целое), отличная от
+      общей версии записи/команды
+  lastActivityAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Последняя подтверждённая активность покупателя или устройства
+    description: Последняя подтверждённая активность покупателя или устройства
+  bagMode:
+    type: string
+    required: false
+    enum:
+      - own
+      - none
+    unique: false
+    label: Выбор внешней сумки покупателя
+    description: 'Выбор внешней сумки покупателя (enum: "own", "none"); магазинные
+      пакеты остаются обычными строками заказа'
+  bagBaselineWeightGrams:
+    type: number
+    required: false
+    min: 0
+    integer: true
+    unique: false
+    label: Устойчивый опорный вес контрольной платформы в граммах
+    description: Устойчивый опорный вес контрольной платформы в граммах (>= 0, целое)
+  bagBaselineRecordedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Момент фиксации выбора и опорного веса
+    description: Момент фиксации выбора и опорного веса
+  pendingActionId:
+    type: string
+    required: false
+    maxlength: 100
+    unique: false
+    label: Идемпотентный ID незавершённого действия, если оно есть
+    description: Идемпотентный ID незавершённого действия, если оно есть (макс. 100)
+  pendingActionType:
+    type: string
+    required: false
+    enum:
+      - packageSelection
+      - quantity
+      - marking
+      - primaryWeight
+      - baggingWeight
+      - ageVerification
+      - assistance
+      - payment
+      - fiscalization
+    unique: false
+    label: Тип незавершённого действия
+    description: 'Тип незавершённого действия (enum: "packageSelection", "quantity",
+      "marking", "primaryWeight", "baggingWeight", "ageVerification",
+      "assistance", "payment", "fiscalization")'
+  status:
+    type: string
+    required: true
+    enum:
+      - active
+      - completed
+      - abandoned
+      - cancelled
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "active", "completed", "abandoned", "cancelled")'
+  startedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Начало сессии
+    description: Начало сессии
+  finishedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Окончание сессии
+    description: Окончание сессии
+  itemsScanned:
+    type: number
+    required: false
+    min: 0
+    integer: true
+    unique: false
+    label: Кол-во позиций
+    description: Кол-во позиций (>= 0, целое)
+  interventionCount:
+    type: number
+    required: false
+    min: 0
+    integer: true
+    unique: false
+    label: Кол-во вмешательств
+    description: Кол-во вмешательств (>= 0, целое)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      scoKioskId: 1
+      startedAt: -1
+  - fields:
+      status: 1
+  - fields:
+      customerId: 1
+    options:
+      sparse: true
+  - fields:
+      loyaltyAccountId: 1
+    options:
+      sparse: true
+  - fields:
+      orderId: 1
+    options:
+      sparse: true
+invariants:
+  - kind: stateTransition
+    stateField: status
+    states:
+      - active
+      - completed
+      - abandoned
+      - cancelled
+    initial:
+      - active
+    terminal:
+      - completed
+      - abandoned
+      - cancelled
+    allowedTransitions:
+      - from: active
+        to: completed
+      - from: active
+        to: abandoned
+      - from: active
+        to: cancelled
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - completed
+      - abandoned
+      - cancelled
+    immutableFields:
+      - scoKioskId
+      - terminalId
+      - customerId
+      - loyaltyAccountId
+      - orderId
+      - receiptId
+      - language
+      - theme
+      - workflowId
+      - workflowVersion
+      - workflowState
+      - stateRevision
+      - lastActivityAt
+      - bagMode
+      - bagBaselineWeightGrams
+      - bagBaselineRecordedAt
+      - pendingActionId
+      - pendingActionType
+    requiredFields:
+      - finishedAt
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - completed
+    requiredFields:
+      - receiptId

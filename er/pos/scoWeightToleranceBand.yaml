@@ -1,0 +1,114 @@
+parent: sys:BaseEntity
+namespace: pos
+name: scoWeightToleranceBand
+description: Интервалы номинальной массы штучного товара и соответствующие им
+  допуски. Строки сгруппированы по номеру набора `mode` и упорядочены внутри
+  набора по `sortOrder`.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  mode:
+    type: number
+    required: true
+    min: 1
+    integer: true
+    unique: false
+    label: Номер набора допусков
+    description: Номер набора допусков (целое ≥ 1)
+  weightFrom:
+    type: number
+    required: true
+    min: 0
+    integer: true
+    unique: false
+    label: Нижняя граница интервала массы в граммах, исключительная
+    description: Нижняя граница интервала массы в граммах, исключительная (целое ≥ 0)
+  weightTo:
+    type: number
+    required: false
+    min: 0
+    integer: true
+    unique: false
+    label: Верхняя граница интервала массы в граммах, включительная
+    description: Верхняя граница интервала массы в граммах, включительная (целое ≥
+      0). Отсутствие значения означает открытый верхний предел
+  tolerancePercent:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Относительный допуск в процентах от номинальной массы
+    description: Относительный допуск в процентах от номинальной массы (≥ 0)
+  toleranceGrams:
+    type: number
+    required: false
+    min: 0
+    decimalScale: 1
+    unique: false
+    label: Абсолютный допуск в граммах
+    description: Абсолютный допуск в граммах (≥ 0, точность 0,1 г)
+  sortOrder:
+    type: number
+    required: true
+    min: 1
+    integer: true
+    unique: false
+    label: Порядок интервала внутри набора
+    description: Порядок интервала внутри набора (целое ≥ 1)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      mode: 1
+      sortOrder: 1
+    options:
+      unique: true
+invariants: []

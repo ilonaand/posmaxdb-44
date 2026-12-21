@@ -1,0 +1,154 @@
+parent: sys:BaseEntity
+namespace: pos
+name: auditEvent
+description: Неретушируемый журнал аудита критичных действий с контекстом
+  до/после и подтверждением полномочий (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  eventId:
+    type: string
+    required: true
+    unique: false
+    label: ID события
+    description: ID события
+  actorId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Кто выполнил
+    description: "Кто выполнил (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  actorRole:
+    type: string
+    required: true
+    enum:
+      - cashier
+      - supervisor
+      - admin
+      - system
+    unique: false
+    label: Роль
+    description: Роль (cashier/supervisor/admin/system)
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  eventType:
+    type: string
+    required: true
+    unique: false
+    label: Тип аудита
+    description: Тип аудита
+  entityType:
+    type: string
+    required: true
+    unique: false
+    label: Тип сущности
+    description: Тип сущности
+  entityId:
+    type: string
+    required: true
+    unique: false
+    label: Идентификатор сущности
+    description: Идентификатор сущности
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  reasonCode:
+    type: string
+    required: false
+    unique: false
+    label: Код причины
+    description: Код причины; значение должно соответствовать уникальному полю code
+      сущности pos:reasonCode
+  comment:
+    type: string
+    required: false
+    maxlength: 2000
+    unique: false
+    label: Комментарий
+    description: Комментарий (макс. 2000)
+  before:
+    type: mixed
+    required: false
+    unique: false
+    label: Состояние сущности до изменения
+    description: Состояние сущности до изменения; структура зависит от entityType и
+      намеренно не фиксирована
+  after:
+    type: mixed
+    required: false
+    unique: false
+    label: Состояние сущности после изменения
+    description: Состояние сущности после изменения; структура зависит от entityType
+      и намеренно не фиксирована
+  approvedById:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Подтверждающий
+    description: "Подтверждающий (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  passcodeUsed:
+    type: boolean
+    required: false
+    unique: false
+    label: Использован passcode
+    description: Использован passcode
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      eventId: 1
+    options:
+      unique: true
+  - fields:
+      entityType: 1
+      entityId: 1
+      createdAt: -1
+  - fields:
+      actorId: 1
+      createdAt: -1
+  - fields:
+      terminalId: 1
+      createdAt: 1
+  - fields:
+      eventType: 1
+      createdAt: -1
+invariants:
+  - kind: referencedUniqueField
+    localField: reasonCode
+    referencesEntity: pos:reasonCode
+    referencedField: code
+    optional: true
+    note: Код причины; значение должно соответствовать уникальному полю code
+      сущности pos:reasonCode

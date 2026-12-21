@@ -25,28 +25,27 @@
     "./data-model.json": "./dist/data-model.json"
   },
   "files": [
-    "src",
     "dist",
     "er",
     "extensions",
+    "src",
     "model.manifest.yaml",
     "model.imports.yaml",
-    "doc/spec",
-    "doc/decisions",
+    "doc",
     "README.md",
     "vendor"
   ],
   "dependencies": {
-    "@gdmn/db-er": "0.0.0",
+    "@gdmn/db-er": "file:vendor/gdmn-db-er-de5ca426adb106e7a4578c7a17330a62ac2112134c5c1147fb58031722c08e84.tgz",
     "zod": "4.6.7",
     "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@gdmn/data-model-tools": "file:vendor/gdmn-data-model-tools-85acfa7f322695f4ea6fccd5c19a626fffc0b10fbf2a7ed56757dabef94325df.tgz"
   },
   "scripts": {
     "build": "data-model-tools build",
     "check": "data-model-tools build"
-  },
-  "devDependencies": {
-    "@gdmn/data-model-tools": "0.1.0"
   },
   "packageManager": "pnpm@12.29.0"
 }

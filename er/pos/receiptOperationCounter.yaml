@@ -1,0 +1,98 @@
+parent: sys:BaseEntity
+namespace: pos
+name: receiptOperationCounter
+description: Счетчик операций с чеками в режиме общепита с обслуживанием за столиками.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalCode:
+    type: string
+    required: true
+    maxlength: 20
+    unique: false
+    label: Код POS-терминала
+    description: Код POS-терминала (макс. 20)
+  type:
+    type: number
+    required: true
+    enum:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+    min: 1
+    max: 5
+    integer: true
+    unique: false
+    label: Тип операции
+    description: "Тип операции (enum: 1, 2, 3, 4, 5; целое): 1-оформление, 2-отмена,
+      3-коррекция, 4-закрытие, 5-добавление"
+  sumNCU:
+    type: number
+    required: false
+    unique: false
+    label: Сумма операции
+    description: Сумма операции
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes: []
+invariants: []

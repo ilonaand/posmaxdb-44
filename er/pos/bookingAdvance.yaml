@@ -1,0 +1,96 @@
+parent: sys:BaseEntity
+namespace: pos
+name: bookingAdvance
+description: Аванс по бронированию с чеком и суммой.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  bookingId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:booking
+    referenceType: many-to-one
+    label: Ссылка на бронь
+    description: "Ссылка на бронь (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек аванса
+    description: "Чек аванса (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  number:
+    type: string
+    required: true
+    unique: false
+    label: Номер аванса
+    description: Номер аванса
+  sumNCU:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Сумма аванса
+    description: Сумма аванса (> 0)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      bookingId: 1
+  - fields:
+      number: 1
+invariants: []

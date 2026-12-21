@@ -1,0 +1,233 @@
+parent: sys:BaseEntity
+namespace: pos
+name: promoCampaignVersion
+description: Версионированный снимок конфигурации кампании для публикации,
+  отката и воспроизводимого расчета скидок.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  campaignId:
+    type: string
+    required: true
+    unique: false
+    label: Бизнес-ID кампании
+    description: Бизнес-ID кампании; значение должно соответствовать уникальному
+      полю campaignId сущности pos:promoCampaign
+  version:
+    type: number
+    required: true
+    unique: false
+    label: Номер версии
+    description: Номер версии (1,2,3...)
+  publishedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата публикации
+    description: Дата публикации
+  status:
+    type: string
+    required: true
+    enum:
+      - draft
+      - published
+      - rolled_back
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "draft", "published", "rolled_back")'
+  ruleSetIds:
+    type: array
+    required: true
+    unique: false
+    referencesEntity: pos:promoRuleSet
+    referenceType: many-to-many
+    label: Наборы правил
+    description: "Наборы правил (поле для отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  stackingPolicy:
+    type: object
+    required: true
+    unique: false
+    label: Политика стэкинга
+    description: Политика стэкинга (структура pos:promoCampaignVersion.stackingPolicy)
+    of:
+      itemLevel:
+        type: string
+        required: true
+        enum:
+          - all
+          - max
+          - priority
+          - none
+        unique: false
+        label: Стэкинг на уровне позиции
+        description: 'Стэкинг на уровне позиции (enum: "all", "max", "priority", "none")'
+      orderLevel:
+        type: string
+        required: true
+        enum:
+          - all
+          - max
+          - priority
+          - none
+        unique: false
+        label: Стэкинг на уровне чека
+        description: 'Стэкинг на уровне чека (enum: "all", "max", "priority", "none")'
+      tieBreak:
+        type: string
+        required: true
+        enum:
+          - bestForCustomer
+          - bestForMargin
+          - firstMatch
+        unique: false
+        label: Разрешение равных скидок
+        description: 'Разрешение равных скидок (enum: "bestForCustomer",
+          "bestForMargin", "firstMatch")'
+      alwaysApply:
+        type: boolean
+        required: true
+        unique: false
+        label: Признак принудительного применения
+        description: Признак принудительного применения
+  compatibilityMatrix:
+    type: array
+    required: false
+    unique: false
+    label: Совместимость классов скидок
+    description: Совместимость классов скидок (структура
+      pos:promoCampaignVersion.compatibilityMatrix[])
+    of:
+      classA:
+        type: string
+        required: true
+        unique: false
+        label: Класс скидки A
+        description: Класс скидки A
+      classB:
+        type: string
+        required: true
+        unique: false
+        label: Класс скидки B
+        description: Класс скидки B
+      mode:
+        type: string
+        required: true
+        enum:
+          - compatible
+          - exclusive
+          - mutualExclusionGroup
+        unique: false
+        label: Режим совместимости
+        description: 'Режим совместимости (enum: "compatible", "exclusive",
+          "mutualExclusionGroup")'
+  mutualExclusionGroups:
+    type: array
+    required: false
+    unique: false
+    label: Группы взаимоисключения
+    description: Группы взаимоисключения (структура
+      pos:promoCampaignVersion.mutualExclusionGroups[])
+    of:
+      groupName:
+        type: string
+        required: true
+        unique: false
+        label: Имя группы взаимоисключения
+        description: Имя группы взаимоисключения
+      ruleSetIds:
+        type: array
+        required: true
+        unique: false
+        referencesEntity: pos:promoRuleSet
+        referenceType: many-to-many
+        label: Наборы правил в группе
+        description: "Наборы правил в группе (поле для отображения: name)"
+        of:
+          type: objectid
+        displayedFields:
+          - field: name
+      selectionStrategy:
+        type: string
+        required: true
+        enum:
+          - bestForCustomer
+          - highestPriority
+        unique: false
+        label: Стратегия выбора
+        description: 'Стратегия выбора (enum: "bestForCustomer", "highestPriority")'
+  schemaVersion:
+    type: number
+    required: true
+    unique: false
+    label: Версия схемы
+    description: Версия схемы
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      campaignId: 1
+      version: -1
+    options:
+      unique: true
+  - fields:
+      publishedAt: -1
+invariants:
+  - kind: referencedUniqueField
+    localField: campaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: false
+    note: Бизнес-ID кампании; значение должно соответствовать уникальному полю
+      campaignId сущности pos:promoCampaign

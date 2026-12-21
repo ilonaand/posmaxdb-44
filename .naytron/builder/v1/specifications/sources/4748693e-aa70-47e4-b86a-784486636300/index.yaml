@@ -1,0 +1,12 @@
+id: 4748693e-aa70-47e4-b86a-784486636300
+digest: ebb1edac4462f16e3687619b99fe1461c086d6a5cba6f66be1c604b87bc3b4c4
+capturedAt: 2026-12-17T14:23:47.132Z
+sources:
+  - id: 84f7d071-4f95-4843-9917-338b4cd0f3a8
+    path: doc/spec/0044.pos-system-max-db.md
+    kind: md
+    renditionVersion: 1
+    status: readable
+    length: 145717
+    revision: 7e65b683c20698531ace1d37cbb44122198d94f51bf291044e7f0fd9bd23f957
+    textRevision: 7e65b683c20698531ace1d37cbb44122198d94f51bf291044e7f0fd9bd23f957

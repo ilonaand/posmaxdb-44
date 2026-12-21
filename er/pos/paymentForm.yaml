@@ -1,0 +1,83 @@
+parent: sys:BaseEntity
+namespace: pos
+name: paymentForm
+description: Базовая форма расчета (наличные/безнал и т.д.); родительская
+  классификация для типов оплат.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  sortNumber:
+    type: number
+    required: true
+    min: 1
+    unique: false
+    label: Порядковый номер
+    description: Порядковый номер (>= 1)
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование
+    description: Наименование
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак деактивации
+    description: Признак деактивации
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      sortNumber: 1
+    options:
+      unique: true
+invariants: []

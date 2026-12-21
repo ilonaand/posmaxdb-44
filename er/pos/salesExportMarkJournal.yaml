@@ -1,0 +1,71 @@
+parent: sys:BaseEntity
+namespace: pos
+name: salesExportMarkJournal
+description: Долговечный результат одного идемпотентного запроса отметки выгруженных продаж.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  requestId:
+    type: string
+    required: true
+    unique: false
+    label: Стабильный идентификатор запроса
+    description: Стабильный идентификатор запроса
+  requestDigest:
+    type: string
+    required: true
+    unique: false
+    label: Отпечаток нормализованного тела для проверки повторов
+    description: Отпечаток нормализованного тела для проверки повторов
+  status:
+    type: string
+    required: true
+    enum:
+      - processing
+      - completed
+      - failed
+    unique: false
+    label: Состояние
+    description: 'Состояние (enum: "processing", "completed", "failed")'
+  results:
+    type: mixed
+    required: false
+    unique: false
+    label: Сохранённый поэлементный результат
+    description: Сохранённый поэлементный результат; структура намеренно зависит от
+      версии интеграционного ответа
+  startedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Начало обработки
+    description: Начало обработки
+  leaseUntil:
+    type: timestamp
+    required: true
+    unique: false
+    label: Срок блокировки незавершённого запроса
+    description: Срок блокировки незавершённого запроса
+  completedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Завершение обработки
+    description: Завершение обработки
+indexes:
+  - fields:
+      requestId: 1
+    options:
+      unique: true
+  - fields:
+      leaseUntil: 1
+    options:
+      expireAfterSeconds: 0
+  - fields:
+      status: 1
+      startedAt: -1
+invariants: []

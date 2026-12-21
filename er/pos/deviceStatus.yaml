@@ -1,0 +1,92 @@
+parent: sys:BaseEntity
+namespace: pos
+name: deviceStatus
+description: Неретушируемый журнал состояний и ошибок устройств POS/SCO для
+  health-мониторинга (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ul_id:
+    type: string
+    required: true
+    unique: false
+    label: Идентификатор для идемпотентной записи события "{deviceId}:{ULID}"
+    description: Идентификатор для идемпотентной записи события "{deviceId}:{ULID}"
+  scoKioskId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:scoKiosk
+    referenceType: many-to-one
+    label: Киоск
+    description: "Киоск (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  deviceId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:device
+    referenceType: many-to-one
+    label: Устройство
+    description: "Устройство (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  status:
+    type: string
+    required: true
+    enum:
+      - online
+      - offline
+      - degraded
+      - error
+      - maintenance
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "online", "offline", "degraded", "error", "maintenance")'
+  reasonCode:
+    type: string
+    required: false
+    maxlength: 80
+    unique: false
+    label: Код причины/события
+    description: Код причины/события (напр. "paperLow", "cashJam", "coverOpen", макс. 80)
+  errorCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Код ошибки
+    description: Код ошибки (макс. 50)
+  errorDescription:
+    type: string
+    required: false
+    maxlength: 2000
+    unique: false
+    label: Описание ошибки
+    description: Описание ошибки (макс. 2000)
+  checkedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время проверки
+    description: Время проверки
+indexes:
+  - fields:
+      ul_id: 1
+    options:
+      unique: true
+  - fields:
+      scoKioskId: 1
+      checkedAt: -1
+  - fields:
+      deviceId: 1
+      checkedAt: -1
+  - fields:
+      status: 1
+invariants: []

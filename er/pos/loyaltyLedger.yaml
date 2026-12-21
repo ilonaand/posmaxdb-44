@@ -1,0 +1,165 @@
+parent: sys:BaseEntity
+namespace: pos
+name: loyaltyLedger
+description: Неретушируемый журнал движений баллов/сумм по счету лояльности,
+  включая офлайн-операции (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  entryId:
+    type: string
+    required: true
+    unique: false
+    label: ID записи
+    description: ID записи
+  accountId:
+    type: string
+    required: true
+    unique: false
+    label: ID аккаунта
+    description: ID аккаунта; значение должно соответствовать уникальному полю
+      accountId сущности pos:loyaltyAccount
+  entryType:
+    type: string
+    required: true
+    enum:
+      - accrual
+      - redeem
+      - reversal
+      - adjustment
+      - tierChange
+      - expiration
+    unique: false
+    label: accrual | redeem | reversal | adjustment | tierChange | expiration
+    description: accrual | redeem | reversal | adjustment | tierChange | expiration
+  amount:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Денежная сумма
+    description: Денежная сумма (>= 0)
+  points:
+    type: number
+    required: false
+    unique: false
+    label: Баллы
+    description: Баллы (+/-)
+  balanceAfter:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Баланс после операции
+    description: Баланс после операции (>= 0)
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  campaignId:
+    type: string
+    required: false
+    unique: false
+    label: Бизнес-ID кампании-источника
+    description: Бизнес-ID кампании-источника; значение должно соответствовать
+      уникальному полю campaignId сущности pos:promoCampaign
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  reasonCode:
+    type: string
+    required: false
+    unique: false
+    label: Код причины
+    description: Код причины; значение должно соответствовать уникальному полю code
+      сущности pos:reasonCode
+  offlineMode:
+    type: boolean
+    required: false
+    unique: false
+    label: Выполнено офлайн
+    description: Выполнено офлайн
+  metadata:
+    type: object
+    required: false
+    unique: false
+    label: Метаданные
+    description: Метаданные (структура pos:loyaltyLedger.metadata)
+    of:
+      previousTier:
+        type: string
+        required: false
+        unique: false
+        label: Предыдущий уровень
+        description: Предыдущий уровень (для tierChange)
+      newTier:
+        type: string
+        required: false
+        unique: false
+        label: Новый уровень
+        description: Новый уровень (для tierChange)
+      reversedEntryId:
+        type: string
+        required: false
+        unique: false
+        label: Идентификатор реверсируемой записи
+        description: Идентификатор реверсируемой записи
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      entryId: 1
+    options:
+      unique: true
+  - fields:
+      accountId: 1
+      createdAt: -1
+  - fields:
+      receiptId: 1
+  - fields:
+      terminalId: 1
+      createdAt: 1
+invariants:
+  - kind: referencedUniqueField
+    localField: accountId
+    referencesEntity: pos:loyaltyAccount
+    referencedField: accountId
+    optional: false
+    note: ID аккаунта; значение должно соответствовать уникальному полю accountId
+      сущности pos:loyaltyAccount
+  - kind: referencedUniqueField
+    localField: campaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: true
+    note: Бизнес-ID кампании-источника; значение должно соответствовать уникальному
+      полю campaignId сущности pos:promoCampaign
+  - kind: referencedUniqueField
+    localField: reasonCode
+    referencesEntity: pos:reasonCode
+    referencedField: code
+    optional: true
+    note: Код причины; значение должно соответствовать уникальному полю code
+      сущности pos:reasonCode

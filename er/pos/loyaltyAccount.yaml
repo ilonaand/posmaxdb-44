@@ -1,0 +1,178 @@
+parent: sys:BaseEntity
+namespace: pos
+name: loyaltyAccount
+description: Персональный счет клиента в программе лояльности с текущим
+  статусом, тиром и накопленными метриками.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  accountId:
+    type: string
+    required: true
+    unique: false
+    label: ID аккаунта
+    description: ID аккаунта
+  customerId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Клиент
+    description: "Клиент (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  programId:
+    type: string
+    required: true
+    unique: false
+    label: ID программы
+    description: ID программы; значение должно соответствовать уникальному полю
+      programId сущности pos:loyaltyProgram
+  cardToken:
+    type: string
+    required: false
+    unique: false
+    label: Токен/номер карты
+    description: Токен/номер карты
+  phone:
+    type: string
+    required: false
+    unique: false
+    label: Телефон
+    description: Телефон
+  status:
+    type: string
+    required: true
+    enum:
+      - active
+      - frozen
+      - closed
+    unique: false
+    label: active | frozen | closed
+    description: active | frozen | closed
+  currentTier:
+    type: string
+    required: false
+    unique: false
+    label: Текущий тир
+    description: Текущий тир
+  currentBalance:
+    type: number
+    required: false
+    unique: false
+    label: Баланс баллов
+    description: Баланс баллов
+  lifetimeTurnover:
+    type: number
+    required: false
+    unique: false
+    label: Оборот за все время
+    description: Оборот за все время
+  periodTurnover:
+    type: number
+    required: false
+    unique: false
+    label: Оборот периода
+    description: Оборот периода
+  periodStart:
+    type: timestamp
+    required: false
+    unique: false
+    label: Начало периода
+    description: Начало периода
+  visitCount:
+    type: number
+    required: false
+    unique: false
+    label: Число визитов
+    description: Число визитов
+  lastVisitAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата последнего визита
+    description: Дата последнего визита
+  personalDiscountOverride:
+    type: number
+    required: false
+    unique: false
+    label: Персональный override
+    description: Персональный override (%)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      accountId: 1
+    options:
+      unique: true
+  - fields:
+      customerId: 1
+      programId: 1
+    options:
+      unique: true
+  - fields:
+      cardToken: 1
+    options:
+      unique: true
+      sparse: true
+  - fields:
+      phone: 1
+    options:
+      sparse: true
+invariants:
+  - kind: referencedUniqueField
+    localField: programId
+    referencesEntity: pos:loyaltyProgram
+    referencedField: programId
+    optional: false
+    note: ID программы; значение должно соответствовать уникальному полю programId
+      сущности pos:loyaltyProgram

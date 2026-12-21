@@ -1,0 +1,308 @@
+parent: sys:BaseEntity
+namespace: pos
+name: kioskPolicy
+description: "Политика поведения киоска самообслуживания: разрешенные действия,
+  запреты и сценарии supervisor override."
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  policyId:
+    type: string
+    required: true
+    unique: false
+    label: ID политики
+    description: ID политики
+  name:
+    type: string
+    required: true
+    unique: false
+    label: Наименование
+    description: Наименование
+  allowedActions:
+    type: array
+    required: true
+    unique: false
+    label: Разрешенные действия
+    description: Разрешенные действия
+    of:
+      type: string
+  forbiddenActions:
+    type: array
+    required: false
+    unique: false
+    label: Запрещенные действия
+    description: Запрещенные действия
+    of:
+      type: string
+  requireSupervisorFor:
+    type: array
+    required: false
+    unique: false
+    label: Требуется supervisor override
+    description: Требуется supervisor override
+    of:
+      type: string
+  rewardFlowConfig:
+    type: object
+    required: false
+    unique: false
+    label: Настройки лояльности на киоске
+    description: Настройки лояльности на киоске (структура pos:kioskPolicy.rewardFlowConfig)
+    of:
+      allowSignup:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешена регистрация нового клиента на киоске
+        description: Разрешена регистрация нового клиента на киоске
+      allowRedemption:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешено списание баллов
+        description: Разрешено списание баллов
+      maxRedeemOnKiosk:
+        type: number
+        required: false
+        unique: false
+        label: Максимальная сумма списания на киоске
+        description: Максимальная сумма списания на киоске
+      showRewardsAt:
+        type: string
+        required: false
+        enum:
+          - beforeCheckout
+          - afterScan
+          - atPayment
+        unique: false
+        label: "Когда показывать награды: beforeCheckout | afterScan | atPayment"
+        description: "Когда показывать награды: beforeCheckout | afterScan | atPayment"
+      maxRewardsPerTransaction:
+        type: number
+        required: false
+        unique: false
+        label: Максимум наград за транзакцию
+        description: Максимум наград за транзакцию
+  scoRuntimeConfig:
+    type: object
+    required: false
+    unique: false
+    label: Типизированные длительности и правила исполнения SCO
+    description: Типизированные длительности и правила исполнения SCO (структура
+      pos:kioskPolicy.scoRuntimeConfig)
+    of:
+      idleWarningSeconds:
+        type: number
+        required: false
+        min: 5e-324
+        integer: true
+        unique: false
+        label: Секунд без подтверждённой активности до предупреждения
+        description: Секунд без подтверждённой активности до предупреждения (> 0, целое)
+      idleCountdownSeconds:
+        type: number
+        required: false
+        min: 5e-324
+        integer: true
+        unique: false
+        label: Длительность обратного отсчёта после предупреждения
+        description: Длительность обратного отсчёта после предупреждения (> 0, целое)
+      takeGoodsTimeoutSeconds:
+        type: number
+        required: false
+        min: 5e-324
+        integer: true
+        unique: false
+        label: Сколько ждать освобождения контрольной платформы после завершения
+        description: Сколько ждать освобождения контрольной платформы после завершения
+          (> 0, целое)
+      deviceResponseTimeoutSeconds:
+        type: number
+        required: false
+        min: 5e-324
+        integer: true
+        unique: false
+        label: Предельное ожидание одного ответа устройства до перехода к ошибке/сверке
+        description: Предельное ожидание одного ответа устройства до перехода к
+          ошибке/сверке (> 0, целое)
+      paymentRecoveryPollSeconds:
+        type: number
+        required: false
+        min: 5e-324
+        integer: true
+        unique: false
+        label: Интервал безопасной повторной сверки неясной оплаты
+        description: Интервал безопасной повторной сверки неясной оплаты (> 0, целое)
+      stableWeightMilliseconds:
+        type: number
+        required: false
+        min: 5e-324
+        integer: true
+        unique: false
+        label: Минимальное время устойчивого показания весов
+        description: Минимальное время устойчивого показания весов (> 0, целое)
+      emptyWeightThresholdGrams:
+        type: number
+        required: false
+        min: 0
+        integer: true
+        unique: false
+        label: Максимальный вес, считающийся устойчивым нулём
+        description: Максимальный вес, считающийся устойчивым нулём (>= 0, целое)
+      baggingScaleUnavailableAction:
+        type: string
+        required: false
+        enum:
+          - block
+          - requireStaff
+        unique: false
+        label: Поведение при недоступных контрольных весах
+        description: 'Поведение при недоступных контрольных весах (enum: "block",
+          "requireStaff"); безопасное значение — block'
+      occupiedBaggingTimeoutAction:
+        type: string
+        required: false
+        enum:
+          - keepBlocked
+          - requireStaff
+        unique: false
+        label: Поведение при длительно занятой платформе
+        description: 'Поведение при длительно занятой платформе (enum: "keepBlocked",
+          "requireStaff")'
+      mergeIdenticalPieceLines:
+        type: boolean
+        required: false
+        unique: false
+        label: Признак объединения обычных штучных позиций одного товара с одинаковыми
+          ценовыми условиями. Относится к позициям без мар
+        description: Признак объединения обычных штучных позиций одного товара с
+          одинаковыми ценовыми условиями. Относится к позициям без маркировки и
+          без связи с упаковкой
+      allowMixedPayment:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешить несколько способов оплаты одного чека
+        description: Разрешить несколько способов оплаты одного чека
+      allowAgeOverride:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешить сотруднику принять решение по возрасту
+        description: Разрешить сотруднику принять решение по возрасту
+      allowWeightOverride:
+        type: boolean
+        required: false
+        unique: false
+        label: Разрешить сотруднику принять расхождение контрольного веса
+        description: Разрешить сотруднику принять расхождение контрольного веса
+      requireStaffForAgeVerification:
+        type: boolean
+        required: false
+        unique: false
+        label: Возрастное ограничение всегда требует серверно авторизованного сотрудника
+        description: Возрастное ограничение всегда требует серверно авторизованного
+          сотрудника
+      requireStaffForWeightOverride:
+        type: boolean
+        required: false
+        unique: false
+        label: Принятие расхождения веса требует серверно авторизованного сотрудника
+        description: Принятие расхождения веса требует серверно авторизованного сотрудника
+      requireStaffForLineRemoval:
+        type: boolean
+        required: false
+        unique: false
+        label: Удаление строки требует серверно авторизованного сотрудника
+        description: Удаление строки требует серверно авторизованного сотрудника
+      requireStaffForPurchaseCancellation:
+        type: boolean
+        required: false
+        unique: false
+        label: Отмена покупки требует серверно авторизованного сотрудника
+        description: Отмена покупки требует серверно авторизованного сотрудника
+      allowedPowerActions:
+        type: array
+        required: false
+        unique: false
+        label: Разрешённые служебные действия
+        description: 'Разрешённые служебные действия; каждый элемент enum: "restart",
+          "shutdown"'
+        of:
+          type: string
+          enum:
+            - restart
+            - shutdown
+      allowedReportActions:
+        type: array
+        required: false
+        unique: false
+        label: Разрешённые отчёты
+        description: 'Разрешённые отчёты; каждый элемент enum: "xReport", "zReport"'
+        of:
+          type: string
+          enum:
+            - xReport
+            - zReport
+  schemaVersion:
+    type: number
+    required: true
+    unique: false
+    label: Версия схемы
+    description: Версия схемы
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      policyId: 1
+    options:
+      unique: true
+invariants: []

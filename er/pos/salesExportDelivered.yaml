@@ -1,0 +1,61 @@
+parent: sys:BaseEntity
+namespace: pos
+name: salesExportDelivered
+description: Неретушируемый факт того, что внешняя система приняла одну продажу
+  (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  saleId:
+    type: string
+    required: true
+    unique: false
+    label: ID продажи
+    description: ID продажи; значение должно соответствовать уникальному полю ul_id
+      сущности pos:receipt
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Принятый чек
+    description: "Принятый чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  requestId:
+    type: string
+    required: true
+    unique: false
+    label: Запрос, впервые создавший отметку
+    description: Запрос, впервые создавший отметку
+  deliveredAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время принятия продажи внешней системой
+    description: Время принятия продажи внешней системой
+indexes:
+  - fields:
+      saleId: 1
+    options:
+      unique: true
+  - fields:
+      receiptId: 1
+    options:
+      unique: true
+  - fields:
+      requestId: 1
+invariants:
+  - kind: referencedUniqueField
+    localField: saleId
+    referencesEntity: pos:receipt
+    referencedField: ul_id
+    optional: false
+    note: ID продажи; значение должно соответствовать уникальному полю ul_id
+      сущности pos:receipt

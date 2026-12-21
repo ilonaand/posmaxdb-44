@@ -1,0 +1,112 @@
+parent: sys:BaseEntity
+namespace: pos
+name: restaurantHall
+description: План зала общепита с координатами и параметрами столов для
+  обслуживания и бронирования.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование зала
+    description: Наименование зала (макс. 200)
+  servicePointId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:servicePoint
+    referenceType: many-to-one
+    label: Точка обслуживания, к которой относится план зала
+    description: "Точка обслуживания, к которой относится план зала (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  canvasHeight:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Высота макета
+    description: Высота макета (> 0)
+  canvasWidth:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Ширина макета
+    description: Ширина макета (> 0)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      name: 1
+  - fields:
+      servicePointId: 1
+    options:
+      sparse: true
+invariants: []

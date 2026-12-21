@@ -1,0 +1,195 @@
+parent: sys:BaseEntity
+namespace: pos
+name: promoSimulation
+description: Результат тестового прогона промо-правил на корзине без влияния на
+  боевые данные (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  simulationId:
+    type: string
+    required: true
+    unique: false
+    label: ID симуляции
+    description: ID симуляции
+  campaignId:
+    type: string
+    required: false
+    unique: false
+    label: Бизнес-ID кампании
+    description: Бизнес-ID кампании; значение должно соответствовать уникальному
+      полю campaignId сущности pos:promoCampaign
+  versionId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:promoCampaignVersion
+    referenceType: many-to-one
+    label: Тестируемая версия
+    description: "Тестируемая версия (поле для отображения: version)"
+    displayedFields:
+      - field: version
+  inputBasket:
+    type: object
+    required: true
+    unique: false
+    label: Вход
+    description: Вход (структура pos:promoSimulation.inputBasket)
+    of:
+      lines:
+        type: array
+        required: true
+        unique: false
+        label: Тестовые позиции корзины
+        description: Тестовые позиции корзины
+        of:
+          goodId:
+            type: objectid
+            required: true
+            unique: false
+            referencesEntity: sys-ref:Good
+            referenceType: many-to-one
+            label: Товар
+            description: "Товар (поле для отображения: name)"
+            displayedFields:
+              - field: name
+          quantity:
+            type: number
+            required: true
+            unique: false
+            label: Количество
+            description: Количество
+          price:
+            type: number
+            required: true
+            unique: false
+            label: Цена
+            description: Цена
+      customerId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: pos:customer
+        referenceType: many-to-one
+        label: Тестовый клиент
+        description: "Тестовый клиент (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      channel:
+        type: string
+        required: true
+        enum:
+          - cashier
+          - kiosk
+        unique: false
+        label: Канал
+        description: 'Канал (enum: "cashier", "kiosk")'
+      couponCodes:
+        type: array
+        required: false
+        unique: false
+        label: Тестовые купоны
+        description: Тестовые купоны
+        of:
+          type: string
+  resolvedEffects:
+    type: array
+    required: false
+    unique: false
+    label: Примененные эффекты в нормализованном виде
+    description: Примененные эффекты в нормализованном виде; элемент соответствует
+      одному вычисленному результату pos:promoRuleSet.effects[], структура
+      зависит от типа эффекта и намеренно не фиксирована
+    of:
+      type: mixed
+  rejectedRules:
+    type: array
+    required: false
+    unique: false
+    label: Отклоненные правила
+    description: Отклоненные правила (структура pos:promoSimulation.rejectedRules[])
+    of:
+      ruleSetId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:promoRuleSet
+        referenceType: many-to-one
+        label: Отклоненное правило
+        description: "Отклоненное правило (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      reason:
+        type: string
+        required: true
+        unique: false
+        label: Причина отклонения
+        description: Причина отклонения
+  conflicts:
+    type: array
+    required: false
+    unique: false
+    label: Конфликты
+    description: Конфликты
+    of:
+      type: string
+  explainTrace:
+    type: array
+    required: false
+    unique: false
+    label: Лог оценки
+    description: Лог оценки
+    of:
+      type: string
+  totals:
+    type: object
+    required: true
+    unique: false
+    label: Итоговые суммы
+    description: Итоговые суммы (структура pos:promoSimulation.totals)
+    of:
+      sumWithoutDiscount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма без скидки
+        description: Сумма без скидки
+      sumDiscount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма скидки
+        description: Сумма скидки
+      sumWithDiscount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма после скидки
+        description: Сумма после скидки
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      simulationId: 1
+    options:
+      unique: true
+  - fields:
+      campaignId: 1
+      createdAt: -1
+invariants:
+  - kind: referencedUniqueField
+    localField: campaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: true
+    note: Бизнес-ID кампании; значение должно соответствовать уникальному полю
+      campaignId сущности pos:promoCampaign

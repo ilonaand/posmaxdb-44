@@ -1,0 +1,46 @@
+target: sys:User
+collection: User
+attributes:
+  posDisabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Пользователь отключен только в POS-контуре
+    description: Пользователь отключен только в POS-контуре
+  posPinHash:
+    type: string
+    required: false
+    maxlength: 128
+    unique: false
+    label: Хеш ПИН-кода кассира для быстрых операций
+    description: Хеш ПИН-кода кассира для быстрых операций (bcrypt/argon2, макс. 128)
+  defaultTerminalId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал по умолчанию
+    description: "Терминал по умолчанию (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+indexes:
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+  - fields:
+      defaultTerminalId: 1
+    options:
+      sparse: true
+invariants: []

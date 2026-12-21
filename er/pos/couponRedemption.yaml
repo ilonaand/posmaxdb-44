@@ -1,0 +1,129 @@
+parent: sys:BaseEntity
+namespace: pos
+name: couponRedemption
+description: Неретушируемый журнал попыток и результатов погашения купонов в
+  чеках (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  redemptionId:
+    type: string
+    required: true
+    unique: false
+    label: ID погашения
+    description: ID погашения
+  code:
+    type: string
+    required: true
+    unique: false
+    label: Код купона
+    description: Код купона; значение должно соответствовать уникальному полю code
+      сущности pos:coupon
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  userId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Кассир
+    description: "Кассир (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  customerId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:customer
+    referenceType: many-to-one
+    label: Клиент
+    description: "Клиент (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  approvedById:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Кто подтвердил
+    description: "Кто подтвердил (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  approvedAmount:
+    type: number
+    required: false
+    unique: false
+    label: Подтвержденная сумма
+    description: Подтвержденная сумма
+  discountApplied:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Фактическая скидка
+    description: Фактическая скидка (>= 0)
+  result:
+    type: string
+    required: true
+    enum:
+      - applied
+      - rejected
+      - partial
+    unique: false
+    label: Результат
+    description: 'Результат (enum: "applied", "rejected", "partial")'
+  rejectionReason:
+    type: string
+    required: false
+    unique: false
+    label: Причина отклонения
+    description: Причина отклонения
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      redemptionId: 1
+    options:
+      unique: true
+  - fields:
+      code: 1
+      createdAt: -1
+  - fields:
+      receiptId: 1
+invariants:
+  - kind: referencedUniqueField
+    localField: code
+    referencesEntity: pos:coupon
+    referencedField: code
+    optional: false
+    note: Код купона; значение должно соответствовать уникальному полю code сущности
+      pos:coupon

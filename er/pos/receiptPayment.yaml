@@ -1,0 +1,123 @@
+parent: sys:BaseEntity
+namespace: pos
+name: receiptPayment
+description: Оплата чека с типом, суммой и дополнительными данными.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Ссылка на чек
+    description: "Ссылка на чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  paymentTypeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:paymentType
+    referenceType: many-to-one
+    label: Тип оплаты
+    description: "Тип оплаты (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  sumNCU:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма
+    description: Сумма (>= 0)
+  paymentAttemptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:paymentAttempt
+    referenceType: many-to-one
+    label: Долговечная попытка, которая привела к этой окончательной части оплаты
+    description: Долговечная попытка, которая привела к этой окончательной части
+      оплаты (нет поля для отображения); отсутствует у исторических и
+      неинтерактивных записей без попытки
+  giftCardId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:giftCard
+    referenceType: many-to-one
+    label: Подарочная карта
+    description: "Подарочная карта (поле для отображения: cardNumber)"
+    displayedFields:
+      - field: cardNumber
+  loyaltyAccountId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:loyaltyAccount
+    referenceType: many-to-one
+    label: Счет лояльности
+    description: "Счет лояльности (поле для отображения: cardToken)"
+    displayedFields:
+      - field: cardToken
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      receiptId: 1
+  - fields:
+      paymentAttemptId: 1
+    options:
+      unique: true
+      sparse: true
+invariants: []

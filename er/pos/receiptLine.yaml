@@ -1,0 +1,241 @@
+parent: sys:BaseEntity
+namespace: pos
+name: receiptLine
+description: Позиция чека с товаром, ценой, количеством и скидками.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ul_id:
+    type: string
+    required: true
+    unique: false
+    label: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+    description: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+  number:
+    type: string
+    required: true
+    maxlength: 50
+    unique: false
+    label: Номер позиции
+    description: Номер позиции (макс. 50)
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Ссылка на чек
+    description: "Ссылка на чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  departmentId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Department
+    referenceType: many-to-one
+    label: Подразделение продажи по строке чека
+    description: "Подразделение продажи по строке чека (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  departmentCode:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код подразделения на момент продажи
+    description: Код подразделения на момент продажи (макс. 20)
+  goodId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-one
+    label: Товар
+    description: "Товар (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  goodName:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Денормализованное название
+    description: Денормализованное название (макс. 200)
+  priceListLineId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:priceListLine
+    referenceType: many-to-one
+    label: Позиция прайс-листа
+    description: Позиция прайс-листа (нет поля для отображения)
+  GTIN:
+    type: string
+    required: false
+    minlength: 8
+    maxlength: 14
+    unique: false
+    label: Штрихкод 8..14
+    description: Штрихкод 8..14
+  price:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Базовая цена за единицу
+    description: Базовая цена за единицу (>= 0)
+  priceSale:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Финальная цена за единицу с учетом скидки
+    description: Финальная цена за единицу с учетом скидки (>= 0)
+  percentDiscount:
+    type: number
+    required: false
+    min: 0
+    max: 100
+    unique: false
+    label: Скидка 0..100
+    description: Скидка 0..100
+  quantity:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Количество > 0
+    description: Количество > 0
+  vatRate:
+    type: number
+    required: true
+    unique: false
+    label: Ставка НДС
+    description: Ставка НДС (%)
+  taxAmount:
+    type: number
+    required: true
+    unique: false
+    label: Сумма НДС по позиции
+    description: Сумма НДС по позиции
+  sumWithoutDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма без скидки
+    description: Сумма без скидки (>= 0)
+  sumDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма скидки
+    description: Сумма скидки (>= 0)
+  sumWithDiscount:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Сумма с учетом скидки
+    description: Сумма с учетом скидки (>= 0)
+  refundedReceiptLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receiptLine
+    referenceType: many-to-one
+    label: Ссылка на возвращаемую позицию
+    description: "Ссылка на возвращаемую позицию (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  refundQuantity:
+    type: number
+    required: false
+    unique: false
+    label: Количество возвращённого товара
+    description: Количество возвращённого товара (частичный возврат, 0 <=
+      refundQuantity <= quantity)
+  markCodes:
+    type: array
+    required: false
+    unique: false
+    label: Коды маркировки
+    description: Коды маркировки
+    of:
+      type: string
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      ul_id: 1
+    options:
+      unique: true
+  - fields:
+      goodId: 1
+      createdAt: -1
+  - fields:
+      refundedReceiptLineId: 1
+    options:
+      sparse: true
+  - fields:
+      receiptId: 1
+      number: 1
+    options:
+      unique: true
+invariants:
+  - kind: fieldComparison
+    leftField: refundQuantity
+    operator: <=
+    rightField: quantity
+    note: Количество возвращённого товара (частичный возврат, 0 <= refundQuantity <=
+      quantity)

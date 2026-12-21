@@ -1,0 +1,115 @@
+parent: sys:BaseEntity
+namespace: pos
+name: employeeCreditLedger
+description: Неретушируемый журнал операций по кредитному счету сотрудника
+  (начисления, списания, корректировки) (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  entryId:
+    type: string
+    required: true
+    unique: false
+    label: ID записи
+    description: ID записи
+  accountId:
+    type: string
+    required: true
+    unique: false
+    label: ID кредитного счета
+    description: ID кредитного счета; значение должно соответствовать уникальному
+      полю accountId сущности pos:employeeCreditAccount
+  entryType:
+    type: string
+    required: true
+    enum:
+      - charge
+      - replenish
+      - adjustment
+      - reversal
+    unique: false
+    label: charge | replenish | adjustment | reversal
+    description: charge | replenish | adjustment | reversal
+  amount:
+    type: number
+    required: true
+    unique: false
+    label: Сумма
+    description: Сумма (+/-)
+  balanceAfter:
+    type: number
+    required: true
+    unique: false
+    label: Баланс после операции
+    description: Баланс после операции
+  receiptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Связанный чек
+    description: "Связанный чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  userId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Оператор
+    description: "Оператор (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  reasonCode:
+    type: string
+    required: false
+    unique: false
+    label: Код причины
+    description: Код причины; значение должно соответствовать уникальному полю code
+      сущности pos:reasonCode
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      entryId: 1
+    options:
+      unique: true
+  - fields:
+      accountId: 1
+      createdAt: -1
+invariants:
+  - kind: referencedUniqueField
+    localField: accountId
+    referencesEntity: pos:employeeCreditAccount
+    referencedField: accountId
+    optional: false
+    note: ID кредитного счета; значение должно соответствовать уникальному полю
+      accountId сущности pos:employeeCreditAccount
+  - kind: referencedUniqueField
+    localField: reasonCode
+    referencesEntity: pos:reasonCode
+    referencedField: code
+    optional: true
+    note: Код причины; значение должно соответствовать уникальному полю code
+      сущности pos:reasonCode

@@ -1,0 +1,504 @@
+parent: sys:BaseEntity
+namespace: pos
+name: scoAssistanceRequest
+description: Запрос помощи хранит текущее состояние, сотрудника и результат
+  рассмотрения. Журнал вмешательств `pos:scoIntervention` содержит отдельные
+  записи о принятых решениях.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  requestId:
+    type: string
+    required: true
+    maxlength: 100
+    unique: false
+    label: Стабильный публичный ID запроса
+    description: Стабильный публичный ID запроса (макс. 100)
+  idempotencyKey:
+    type: string
+    required: true
+    maxlength: 100
+    unique: false
+    label: Ключ повтора команды в пределах терминала
+    description: Ключ повтора команды в пределах терминала (макс. 100)
+  scoSessionId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoSession
+    referenceType: many-to-one
+    label: Сессия
+    description: Сессия (нет поля для отображения)
+  scoKioskId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoKiosk
+    referenceType: many-to-one
+    label: Киоск
+    description: "Киоск (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  scoInterventionTypeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoInterventionType
+    referenceType: many-to-one
+    label: Нормализованная причина помощи
+    description: "Нормализованная причина помощи (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  orderId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:order
+    referenceType: many-to-one
+    label: Заказ, к которому относится запрос
+    description: "Заказ, к которому относится запрос (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  orderLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:orderLine
+    referenceType: many-to-one
+    label: Строка заказа, если запрос относится к товару до создания чека
+    description: "Строка заказа, если запрос относится к товару до создания чека
+      (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  paymentAttemptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:paymentAttempt
+    referenceType: many-to-one
+    label: Попытка оплаты, если запрос относится к восстановлению денег
+    description: Попытка оплаты, если запрос относится к восстановлению денег (нет
+      поля для отображения)
+  operationReference:
+    type: string
+    required: false
+    maxlength: 100
+    unique: false
+    label: ID связанного незавершённого действия или серверной команды
+    description: ID связанного незавершённого действия или серверной команды (макс. 100)
+  cartVersion:
+    type: string
+    required: false
+    maxlength: 100
+    unique: false
+    label: Версия серверной корзины в момент запроса
+    description: Версия серверной корзины в момент запроса (макс. 100)
+  sessionStateRevision:
+    type: number
+    required: false
+    min: 5e-324
+    integer: true
+    unique: false
+    label: Ревизия pos:scoSession.stateRevision в момент запроса
+    description: Ревизия pos:scoSession.stateRevision в момент запроса (> 0, целое)
+  lineIntent:
+    type: object
+    required: false
+    unique: false
+    label: Снимок товара и параметров позиции на момент запроса
+    description: Снимок товара и параметров позиции на момент запроса (структура
+      pos:scoAssistanceRequest.lineIntent)
+    of:
+      goodId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-one
+        label: Товар
+        description: "Товар (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      priceListLineId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: pos:priceListLine
+        referenceType: many-to-one
+        label: Выбранная строка прайса для позиции
+        description: Выбранная строка прайса для позиции (нет поля для отображения)
+      quantity:
+        type: number
+        required: true
+        min: 5e-324
+        unique: false
+        label: Количество > 0
+        description: Количество > 0
+      packageGoodId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: sys-ref:Good
+        referenceType: many-to-one
+        label: Выбранная обязательная упаковка
+        description: "Выбранная обязательная упаковка (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      markCode:
+        type: string
+        required: false
+        maxlength: 255
+        unique: false
+        label: Код маркировки, проверяемый сервером
+        description: Код маркировки, проверяемый сервером (макс. 255)
+      soldWeightSource:
+        type: string
+        required: false
+        enum:
+          - weightedBarcode
+          - primaryScale
+          - manualLabel
+        unique: false
+        label: Источник продаваемого веса
+        description: 'Источник продаваемого веса (enum: "weightedBarcode",
+          "primaryScale", "manualLabel")'
+      requiredAge:
+        type: number
+        required: false
+        min: 0
+        max: 150
+        integer: true
+        unique: false
+        label: Возрастной порог в годах
+        description: Возрастной порог в годах (0..150, целое). Ноль в прежних записях
+          означает отсутствие ограничения
+      candidatePriceListLineIds:
+        type: array
+        required: false
+        unique: false
+        referencesEntity: pos:priceListLine
+        referenceType: many-to-many
+        label: Варианты строк прайса для товара по подразделениям
+        description: Варианты строк прайса для товара по подразделениям (нет поля для
+          отображения)
+        of:
+          type: objectid
+      unitExpectedWeightGrams:
+        type: number
+        required: false
+        min: 0
+        integer: true
+        unique: false
+        label: Эталонная или предложенная эталонная масса единицы товара на момент
+          запроса, граммы
+        description: Эталонная или предложенная эталонная масса единицы товара на момент
+          запроса, граммы (целое ≥ 0)
+      toleranceGrams:
+        type: number
+        required: false
+        min: 0
+        integer: true
+        unique: false
+        label: Допуск для единицы товара на момент запроса, граммы
+        description: Допуск для единицы товара на момент запроса, граммы (целое ≥ 0)
+  weightSnapshot:
+    type: object
+    required: false
+    unique: false
+    label: Устойчивый снимок ожидаемого и фактического веса
+    description: Устойчивый снимок ожидаемого и фактического веса (структура
+      pos:scoAssistanceRequest.weightSnapshot)
+    of:
+      deviceId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:device
+        referenceType: many-to-one
+        label: Контрольные весы
+        description: "Контрольные весы (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      expectedWeightGrams:
+        type: number
+        required: true
+        min: 0
+        integer: true
+        unique: false
+        label: Ожидаемый вес в граммах
+        description: Ожидаемый вес в граммах (>= 0, целое)
+      actualWeightGrams:
+        type: number
+        required: true
+        min: 0
+        integer: true
+        unique: false
+        label: Фактический устойчивый вес в граммах
+        description: Фактический устойчивый вес в граммах (>= 0, целое)
+      measuredAt:
+        type: timestamp
+        required: true
+        unique: false
+        label: Время устойчивого измерения
+        description: Время устойчивого измерения
+      reason:
+        type: string
+        required: false
+        enum:
+          - verify
+          - drift_light
+          - drift_heavy
+        maxlength: 20
+        unique: false
+        label: Причина расхождения для Assist
+        description: 'Причина расхождения для Assist (enum: "verify", "drift_light",
+          "drift_heavy", макс. 20)'
+  status:
+    type: string
+    required: true
+    enum:
+      - waiting
+      - accepted
+      - resolved
+      - cancelled
+    unique: false
+    label: Статус
+    description: 'Статус (enum: "waiting", "accepted", "resolved", "cancelled")'
+  priority:
+    type: string
+    required: true
+    enum:
+      - low
+      - normal
+      - high
+      - critical
+    unique: false
+    label: Приоритет
+    description: 'Приоритет (enum: "low", "normal", "high", "critical")'
+  requestedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время отправки запроса
+    description: Время отправки запроса
+  acceptedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время принятия сотрудником
+    description: Время принятия сотрудником
+  acceptedByUserId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Сотрудник, принявший запрос
+    description: "Сотрудник, принявший запрос (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  resolvedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время окончательного решения
+    description: Время окончательного решения
+  resolvedByUserId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Сотрудник, принявший решение
+    description: "Сотрудник, принявший решение (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  cancelledAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время отмены запроса покупателем, сотрудником или системой
+    description: Время отмены запроса покупателем, сотрудником или системой
+  cancelledByUserId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Сотрудник-инициатор отмены, если отменил человек
+    description: "Сотрудник-инициатор отмены, если отменил человек (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  resolution:
+    type: string
+    required: false
+    enum:
+      - approved
+      - rejected
+      - overridden
+      - cancelled
+    unique: false
+    label: Решение
+    description: 'Решение (enum: "approved", "rejected", "overridden", "cancelled")'
+  comment:
+    type: string
+    required: false
+    maxlength: 1000
+    unique: false
+    label: Комментарий или нормализованное пояснение
+    description: Комментарий или нормализованное пояснение (макс. 1000)
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      requestId: 1
+    options:
+      unique: true
+  - fields:
+      terminalId: 1
+      idempotencyKey: 1
+    options:
+      unique: true
+  - fields:
+      scoSessionId: 1
+      scoInterventionTypeId: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        resolvedAt: null
+        cancelledAt: null
+  - fields:
+      scoKioskId: 1
+      status: 1
+      requestedAt: -1
+  - fields:
+      acceptedByUserId: 1
+      status: 1
+    options:
+      sparse: true
+invariants:
+  - kind: stateTransition
+    stateField: status
+    states:
+      - waiting
+      - accepted
+      - resolved
+      - cancelled
+    initial:
+      - waiting
+    terminal:
+      - resolved
+      - cancelled
+    allowedTransitions:
+      - from: waiting
+        to: accepted
+      - from: waiting
+        to: resolved
+      - from: waiting
+        to: cancelled
+      - from: accepted
+        to: resolved
+      - from: accepted
+        to: cancelled
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - accepted
+    requiredFields:
+      - acceptedAt
+      - acceptedByUserId
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - resolved
+    requiredFields:
+      - resolvedAt
+      - resolvedByUserId
+      - resolution
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - cancelled
+    requiredFields:
+      - cancelledAt
+  - kind: stateScopedFieldRule
+    stateField: status
+    states:
+      - resolved
+      - cancelled
+    immutableFields:
+      - requestId
+      - idempotencyKey
+      - scoSessionId
+      - scoKioskId
+      - terminalId
+      - scoInterventionTypeId
+      - orderId
+      - orderLineId
+      - paymentAttemptId
+      - operationReference
+      - cartVersion
+      - sessionStateRevision
+      - lineIntent
+      - weightSnapshot
+      - requestedAt
+collection: pos-scoAssistanceRequest

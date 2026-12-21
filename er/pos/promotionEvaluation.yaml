@@ -1,0 +1,299 @@
+parent: sys:BaseEntity
+namespace: pos
+name: promotionEvaluation
+description: Неретушируемый трассировочный результат расчета промо-правил по
+  конкретному чеку (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  evaluationId:
+    type: string
+    required: true
+    unique: false
+    label: ID оценки
+    description: ID оценки
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек
+    description: "Чек (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  channel:
+    type: string
+    required: true
+    enum:
+      - cashier
+      - kiosk
+      - online
+    unique: false
+    label: cashier | kiosk | online
+    description: cashier | kiosk | online
+  inputContext:
+    type: object
+    required: true
+    unique: false
+    label: Входные данные оценки
+    description: Входные данные оценки (структура pos:promotionEvaluation.inputContext)
+    of:
+      lineCount:
+        type: number
+        required: true
+        unique: false
+        label: Количество позиций
+        description: Количество позиций
+      totalAmount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма до скидок
+        description: Сумма до скидок
+      customerId:
+        type: objectid
+        required: false
+        unique: false
+        referencesEntity: pos:customer
+        referenceType: many-to-one
+        label: Клиент
+        description: "Клиент (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      customerTier:
+        type: string
+        required: false
+        unique: false
+        label: Уровень лояльности
+        description: Уровень лояльности
+      couponCodes:
+        type: array
+        required: false
+        unique: false
+        label: Введенные купоны
+        description: Введенные купоны
+        of:
+          type: string
+      paymentTypes:
+        type: array
+        required: false
+        unique: false
+        label: Выбранные типы оплаты
+        description: Выбранные типы оплаты
+        of:
+          type: string
+      evaluatedAt:
+        type: timestamp
+        required: true
+        unique: false
+        label: Время оценки
+        description: Время оценки
+  appliedRules:
+    type: array
+    required: false
+    unique: false
+    label: Примененные правила
+    description: Примененные правила (структура pos:promotionEvaluation.appliedRules[])
+    of:
+      ruleSetId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:promoRuleSet
+        referenceType: many-to-one
+        label: Примененное правило
+        description: "Примененное правило (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      campaignId:
+        type: string
+        required: true
+        unique: false
+        label: Бизнес-ID кампании-источника
+        description: Бизнес-ID кампании-источника; значение должно соответствовать
+          уникальному полю campaignId сущности pos:promoCampaign
+      effects:
+        type: array
+        required: false
+        unique: false
+        label: Примененные эффекты правила
+        description: Примененные эффекты правила; структура элемента зависит от типа
+          эффекта и намеренно не фиксирована
+        of:
+          type: mixed
+      discountAmount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма скидки от правила
+        description: Сумма скидки от правила
+  rejectedRules:
+    type: array
+    required: false
+    unique: false
+    label: Отклоненные правила
+    description: Отклоненные правила (структура pos:promotionEvaluation.rejectedRules[])
+    of:
+      ruleSetId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:promoRuleSet
+        referenceType: many-to-one
+        label: Отклоненное правило
+        description: "Отклоненное правило (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      campaignId:
+        type: string
+        required: true
+        unique: false
+        label: Бизнес-ID кампании-источника
+        description: Бизнес-ID кампании-источника; значение должно соответствовать
+          уникальному полю campaignId сущности pos:promoCampaign
+      reason:
+        type: string
+        required: true
+        unique: false
+        label: Причина отклонения
+        description: Причина отклонения
+      failedCondition:
+        type: string
+        required: false
+        unique: false
+        label: Условие, которое не прошло
+        description: Условие, которое не прошло
+  explain:
+    type: array
+    required: false
+    unique: false
+    label: Explain-трейс
+    description: Explain-трейс
+    of:
+      type: string
+  guardrailsApplied:
+    type: array
+    required: false
+    unique: false
+    label: Сработавшие ограничители
+    description: Сработавшие ограничители (структура
+      pos:promotionEvaluation.guardrailsApplied[])
+    of:
+      ruleSetId:
+        type: objectid
+        required: true
+        unique: false
+        referencesEntity: pos:promoRuleSet
+        referenceType: many-to-one
+        label: Правило, где сработал ограничитель
+        description: "Правило, где сработал ограничитель (поле для отображения: name)"
+        displayedFields:
+          - field: name
+      guardrailType:
+        type: string
+        required: true
+        enum:
+          - minPrice
+          - maxDiscountPercent
+          - maxDiscountAmount
+        unique: false
+        label: Тип ограничителя
+        description: Тип ограничителя (minPrice, maxDiscountPercent, maxDiscountAmount)
+      originalValue:
+        type: number
+        required: true
+        unique: false
+        label: Исходное значение скидки
+        description: Исходное значение скидки
+      adjustedValue:
+        type: number
+        required: true
+        unique: false
+        label: Значение после корректировки
+        description: Значение после корректировки
+  totals:
+    type: object
+    required: true
+    unique: false
+    label: Итоговые суммы и бонусы
+    description: Итоговые суммы и бонусы (структура pos:promotionEvaluation.totals)
+    of:
+      sumWithoutDiscount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма без скидки
+        description: Сумма без скидки
+      sumDiscount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма скидки
+        description: Сумма скидки
+      sumWithDiscount:
+        type: number
+        required: true
+        unique: false
+        label: Сумма после скидки
+        description: Сумма после скидки
+      bonusAccrued:
+        type: number
+        required: false
+        unique: false
+        label: Начисленные баллы
+        description: Начисленные баллы
+      bonusRedeemed:
+        type: number
+        required: false
+        unique: false
+        label: Списанные баллы
+        description: Списанные баллы
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      evaluationId: 1
+    options:
+      unique: true
+  - fields:
+      receiptId: 1
+  - fields:
+      terminalId: 1
+      createdAt: -1
+  - fields:
+      createdAt: -1
+invariants:
+  - kind: referencedUniqueField
+    localField: appliedRules[].campaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: false
+    note: Бизнес-ID кампании-источника; значение должно соответствовать уникальному
+      полю campaignId сущности pos:promoCampaign
+  - kind: referencedUniqueField
+    localField: rejectedRules[].campaignId
+    referencesEntity: pos:promoCampaign
+    referencedField: campaignId
+    optional: false
+    note: Бизнес-ID кампании-источника; значение должно соответствовать уникальному
+      полю campaignId сущности pos:promoCampaign

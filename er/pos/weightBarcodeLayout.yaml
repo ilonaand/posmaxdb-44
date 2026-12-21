@@ -1,0 +1,160 @@
+parent: sys:BaseEntity
+namespace: pos
+name: weightBarcodeLayout
+description: Раскладка весовой этикетки задаёт префикс, положение кода товара и
+  массы, а также делитель массы. Позиции нумеруются с 1, обе границы
+  включительны. Разрешённые раскладки киоска перечислены в
+  `pos:scoKiosk.weightBarcodeLayoutIds` в порядке приоритета.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование для админки
+    description: Наименование для админки (макс. 200)
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Стабильный код для интеграций
+    description: Стабильный код для интеграций (макс. 50)
+  prefix:
+    type: string
+    required: true
+    minlength: 1
+    maxlength: 8
+    unique: false
+    label: Цифровой префикс этикетки
+    description: Цифровой префикс этикетки (1..8 символов), напр. 21
+  prefixFrom:
+    type: number
+    required: true
+    min: 1
+    integer: true
+    unique: false
+    label: Начальная позиция префикса
+    description: Начальная позиция префикса (целое, >= 1)
+  prefixTo:
+    type: number
+    required: true
+    min: 1
+    integer: true
+    unique: false
+    label: Конечная позиция префикса
+    description: Конечная позиция префикса (целое, >= 1)
+  itemFrom:
+    type: number
+    required: true
+    integer: true
+    unique: false
+    label: Начальная позиция weightCode
+    description: Начальная позиция weightCode (целое)
+  itemTo:
+    type: number
+    required: true
+    integer: true
+    unique: false
+    label: Конечная позиция weightCode
+    description: Конечная позиция weightCode (целое)
+  weightFrom:
+    type: number
+    required: true
+    integer: true
+    unique: false
+    label: Начальная позиция веса на этикетке в граммах
+    description: Начальная позиция веса на этикетке в граммах (целое)
+  weightTo:
+    type: number
+    required: true
+    integer: true
+    unique: false
+    label: Конечная позиция веса
+    description: Конечная позиция веса (целое)
+  weightDivisor:
+    type: number
+    required: true
+    min: 5e-324
+    unique: false
+    label: Делитель веса
+    description: Делитель веса (> 0; обычно 1000)
+  sortOrder:
+    type: number
+    required: false
+    min: 1
+    integer: true
+    unique: false
+    label: Порядок в списках админки
+    description: Порядок в списках админки (целое, >= 1)
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      name: 1
+    options:
+      unique: true
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+invariants: []

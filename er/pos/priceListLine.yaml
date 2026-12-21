@@ -1,0 +1,153 @@
+parent: sys:BaseEntity
+namespace: pos
+name: priceListLine
+description: Позиция прайс-листа с товаром и ценой.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50); уникален в рамках прайс-листа
+  priceListId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:priceList
+    referenceType: many-to-one
+    label: Ссылка на прайс-лист
+    description: "Ссылка на прайс-лист (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  goodId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys-ref:Good
+    referenceType: many-to-one
+    label: Товар
+    description: "Товар (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  departmentId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Department
+    referenceType: many-to-one
+    label: Подразделение, для которого действует цена
+    description: "Подразделение, для которого действует цена (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  price:
+    type: number
+    required: true
+    min: 0
+    unique: false
+    label: Цена
+    description: Цена (>= 0)
+  quantity:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Снимок количества товара по данным внешнего учёта
+    description: Снимок количества товара по данным внешнего учёта (≥ 0)
+  orderLimitQuantity:
+    type: number
+    required: false
+    min: 0
+    unique: false
+    label: Максимальное количество, доступное к предзаказу/резерву по данной позиции
+    description: Максимальное количество, доступное к предзаказу/резерву по данной
+      позиции (>= 0)
+  vat:
+    type: number
+    required: false
+    unique: false
+    label: НДС
+    description: НДС
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      priceListId: 1
+      disabled: 1
+  - fields:
+      goodId: 1
+      priceListId: 1
+  - fields:
+      priceListId: 1
+      goodId: 1
+      departmentId: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        departmentId:
+          $type: objectId
+  - fields:
+      priceListId: 1
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+invariants: []

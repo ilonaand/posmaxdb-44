@@ -1,0 +1,157 @@
+parent: sys:BaseEntity
+namespace: pos
+name: scoIntervention
+description: Неретушируемый журнал вмешательств сотрудника в SCO-сессию с
+  результатом решения (append-only).
+appendOnly: true
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  ul_id:
+    type: string
+    required: true
+    unique: true
+    label: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+    description: Идентификатор для идемпотентной репликации "{terminalId}:{ULID}"
+  scoSessionId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoSession
+    referenceType: many-to-one
+    label: Сессия
+    description: Сессия (нет поля для отображения)
+  scoKioskId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoKiosk
+    referenceType: many-to-one
+    label: Киоск
+    description: "Киоск (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  scoInterventionTypeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:scoInterventionType
+    referenceType: many-to-one
+    label: Тип вмешательства
+    description: "Тип вмешательства (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  userId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: sys:User
+    referenceType: many-to-one
+    label: Сотрудник
+    description: "Сотрудник (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  assistanceRequestId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:scoAssistanceRequest
+    referenceType: many-to-one
+    label: Закрытый этим решением запрос помощи
+    description: Закрытый этим решением запрос помощи (нет поля для отображения)
+  orderLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:orderLine
+    referenceType: many-to-one
+    label: Позиция заказа до создания чека
+    description: "Позиция заказа до создания чека (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  receiptLineId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:receiptLine
+    referenceType: many-to-one
+    label: Позиция чека
+    description: "Позиция чека (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  paymentAttemptId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:paymentAttempt
+    referenceType: many-to-one
+    label: Попытка оплаты, к которой относится вмешательство
+    description: Попытка оплаты, к которой относится вмешательство (нет поля для
+      отображения)
+  operationReference:
+    type: string
+    required: false
+    maxlength: 100
+    unique: false
+    label: ID связанного серверного действия/команды
+    description: ID связанного серверного действия/команды (макс. 100)
+  resolution:
+    type: string
+    required: true
+    enum:
+      - approved
+      - rejected
+      - overridden
+      - cancelled
+    unique: false
+    label: Решение
+    description: 'Решение (enum: "approved", "rejected", "overridden", "cancelled")'
+  description:
+    type: string
+    required: false
+    maxlength: 1000
+    unique: false
+    label: Комментарий
+    description: Комментарий (макс. 1000)
+  createdAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время создания записи
+    description: Время создания записи
+indexes:
+  - fields:
+      scoSessionId: 1
+  - fields:
+      scoKioskId: 1
+      createdAt: -1
+  - fields:
+      userId: 1
+      createdAt: -1
+  - fields:
+      assistanceRequestId: 1
+    options:
+      sparse: true
+  - fields:
+      orderLineId: 1
+    options:
+      sparse: true
+  - fields:
+      paymentAttemptId: 1
+    options:
+      sparse: true
+invariants: []

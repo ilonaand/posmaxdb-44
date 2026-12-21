@@ -1,0 +1,171 @@
+parent: sys:BaseEntity
+namespace: pos
+name: terminal
+description: Реестр POS терминалов для управления синхронизацией, конфигурацией
+  и привязкой к рабочим местам.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор (terminalId для синхронизации)
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование кассы
+    description: Наименование кассы (макс. 200)
+  code:
+    type: string
+    required: false
+    maxlength: 20
+    unique: false
+    label: Код POS-терминала для учёта и отчётности
+    description: Код POS-терминала для учёта и отчётности (макс. 20)
+  type:
+    type: string
+    required: true
+    enum:
+      - pos
+      - kiosk
+    unique: false
+    label: Тип терминала
+    description: 'Тип терминала (enum: "pos", "kiosk")'
+  organizationId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Organization
+    referenceType: many-to-one
+    label: Юр.лицо/контур обслуживания
+    description: "Юр.лицо/контур обслуживания (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  servicePointId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:servicePoint
+    referenceType: many-to-one
+    label: Точка обслуживания/выдачи, к которой привязан терминал
+    description: "Точка обслуживания/выдачи, к которой привязан терминал (поле для
+      отображения: name)"
+    displayedFields:
+      - field: name
+  allowedDepartmentIds:
+    type: array
+    required: false
+    unique: false
+    referencesEntity: sys-ref:Department
+    referenceType: many-to-many
+    label: Разрешённые подразделения терминала в порядке приоритета
+    description: "Разрешённые подразделения терминала в порядке приоритета (поле для
+      отображения: name)"
+    of:
+      type: objectid
+    displayedFields:
+      - field: name
+  lastSaleReceiptNumber:
+    type: number
+    required: false
+    unique: false
+    label: Последний номер чека продажи в сквозной нумерации терминала
+    description: Последний номер чека продажи в сквозной нумерации терминала
+  location:
+    type: string
+    required: false
+    maxlength: 500
+    unique: false
+    label: Расположение/адрес
+    description: Расположение/адрес (макс. 500)
+  computerName:
+    type: string
+    required: false
+    maxlength: 255
+    unique: false
+    label: Имя компьютера в сети
+    description: Имя компьютера в сети (макс. 255)
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Деактивация
+    description: Деактивация
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      organizationId: 1
+      name: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        organizationId:
+          $type: objectId
+        name:
+          $type: string
+  - fields:
+      servicePointId: 1
+    options:
+      sparse: true
+  - fields:
+      servicePointId: 1
+      code: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        servicePointId:
+          $type: objectId
+        code:
+          $type: string
+  - fields:
+      allowedDepartmentIds: 1
+    options:
+      sparse: true
+invariants: []

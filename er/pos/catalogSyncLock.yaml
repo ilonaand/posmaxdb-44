@@ -1,0 +1,57 @@
+parent: sys:BaseEntity
+namespace: pos
+name: catalogSyncLock
+description: Текущая ограниченная по времени блокировка синхронизации одной
+  точки. Истёкшая блокировка не подтверждает успех операции и может быть
+  заменена новым запросом.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  servicePointId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:servicePoint
+    referenceType: many-to-one
+    label: Заблокированная точка обслуживания
+    description: "Заблокированная точка обслуживания (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  requestId:
+    type: string
+    required: true
+    unique: false
+    label: Идентификатор выполняемого запроса
+    description: Идентификатор выполняемого запроса
+  requestDigest:
+    type: string
+    required: true
+    unique: false
+    label: Отпечаток нормализованного тела запроса
+    description: Отпечаток нормализованного тела запроса
+  acquiredAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время получения блокировки
+    description: Время получения блокировки
+  leaseUntil:
+    type: timestamp
+    required: true
+    unique: false
+    label: Момент окончания lease
+    description: Момент окончания lease
+indexes:
+  - fields:
+      servicePointId: 1
+    options:
+      unique: true
+  - fields:
+      leaseUntil: 1
+    options:
+      expireAfterSeconds: 0
+invariants: []

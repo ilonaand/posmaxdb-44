@@ -1,0 +1,194 @@
+parent: sys:BaseEntity
+namespace: pos
+name: priceList
+description: Источник цен на товары в заданный период; используется при расчете
+  цен в чеке и, при необходимости, задает иерархию групп для навигации в
+  POS/SCO. Также может использоваться как опубликованное меню или опубликованный
+  ассортимент для сценариев предзаказа и выдачи.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  internalCode:
+    type: string
+    required: false
+    maxlength: 50
+    unique: false
+    label: Внутренний код для интеграции
+    description: Внутренний код для интеграции (макс. 50)
+  name:
+    type: string
+    required: true
+    maxlength: 200
+    unique: false
+    label: Наименование
+    description: Наименование (макс. 200)
+  priceListTypeId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:priceListType
+    referenceType: many-to-one
+    label: Тип прайс-листа
+    description: "Тип прайс-листа (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  servicePointId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: pos:servicePoint
+    referenceType: many-to-one
+    label: Точка обслуживания/выдачи, для которой действует прайс-лист
+    description: "Точка обслуживания/выдачи, для которой действует прайс-лист (поле
+      для отображения: name)"
+    displayedFields:
+      - field: name
+  fromDate:
+    type: timestamp
+    required: true
+    unique: false
+    label: Дата начала
+    description: Дата начала
+  toDate:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата окончания
+    description: Дата окончания (>= fromDate); отсутствие = бессрочно
+  publicationStatus:
+    type: string
+    required: false
+    enum:
+      - draft
+      - published
+      - archived
+    unique: false
+    label: Статус публикации для сценариев предзаказа
+    description: 'Статус публикации для сценариев предзаказа (enum: "draft",
+      "published", "archived")'
+  publishedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата и время публикации
+    description: Дата и время публикации
+  orderAheadCutoff:
+    type: timestamp
+    required: false
+    unique: false
+    label: Дата и время закрытия приема предзаказов по данному прайс-листу
+    description: Дата и время закрытия приема предзаказов по данному прайс-листу
+  navigationHierarchyId:
+    type: objectid
+    required: false
+    unique: false
+    referencesEntity: sys-ref:GroupHierarchy
+    referenceType: many-to-one
+    label: Иерархия групп, используемая для навигации и отображения товаров
+    description: "Иерархия групп, используемая для навигации и отображения товаров
+      (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  navigationMode:
+    type: string
+    required: false
+    enum:
+      - tree
+      - flat
+    unique: false
+    label: "Режим отображения ассортимента: tree или flat"
+    description: "Режим отображения ассортимента: tree или flat"
+  disabled:
+    type: boolean
+    required: false
+    unique: false
+    label: Признак деактивации
+    description: Признак деактивации
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      name: 1
+  - fields:
+      fromDate: 1
+      toDate: 1
+  - fields:
+      servicePointId: 1
+    options:
+      sparse: true
+  - fields:
+      navigationHierarchyId: 1
+    options:
+      sparse: true
+  - fields:
+      servicePointId: 1
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        servicePointId:
+          $type: objectId
+        internalCode:
+          $type: string
+  - fields:
+      internalCode: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        internalCode:
+          $type: string
+        servicePointId: null
+invariants:
+  - kind: fieldComparison
+    leftField: toDate
+    operator: ">="
+    rightField: fromDate
+    note: Дата окончания (>= fromDate); отсутствие = бессрочно

@@ -1,0 +1,140 @@
+parent: sys:BaseEntity
+namespace: pos
+name: fraudLock
+description: Запись временной антифрод-блокировки по ключу сущности
+  (клиент/купон/карта/счет) с TTL и контролем снятия.
+attributes:
+  _id:
+    type: objectid
+    required: true
+    unique: true
+    label: Идентификатор
+    description: Идентификатор
+  lockId:
+    type: string
+    required: true
+    unique: false
+    label: ID блокировки
+    description: ID блокировки
+  lockType:
+    type: string
+    required: true
+    enum:
+      - customer
+      - loyaltyAccount
+      - coupon
+      - giftCard
+    unique: false
+    label: customer/loyaltyAccount/coupon/giftCard
+    description: customer/loyaltyAccount/coupon/giftCard
+  lockKey:
+    type: string
+    required: true
+    unique: false
+    label: Ключ блокировки
+    description: Ключ блокировки
+  receiptId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:receipt
+    referenceType: many-to-one
+    label: Чек-инициатор
+    description: "Чек-инициатор (поле для отображения: number)"
+    displayedFields:
+      - field: number
+  terminalId:
+    type: objectid
+    required: true
+    unique: false
+    referencesEntity: pos:terminal
+    referenceType: many-to-one
+    label: Терминал
+    description: "Терминал (поле для отображения: name)"
+    displayedFields:
+      - field: name
+  reason:
+    type: string
+    required: false
+    unique: false
+    label: Причина
+    description: Причина
+  lockedAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: Время блокировки
+    description: Время блокировки
+  expiresAt:
+    type: timestamp
+    required: true
+    unique: false
+    label: TTL-время
+    description: TTL-время
+  releasedAt:
+    type: timestamp
+    required: false
+    unique: false
+    label: Время снятия
+    description: Время снятия
+  createdBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Created By
+    description: The user who created the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  createdAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Created At
+    description: The timestamp when the record was created.
+    readonly: true
+    system: true
+    hidden: true
+  updatedBy:
+    type: objectid
+    required: true
+    index: true
+    referencesEntity: sys:User
+    label: Updated By
+    description: The user who last edited the record.
+    readonly: true
+    displayedFields:
+      - field: name
+        readonly: true
+        hidden: true
+    system: true
+    hidden: true
+  updatedAt:
+    type: timestamp
+    required: true
+    default: now
+    label: Updated At
+    description: The timestamp when the record was last updated.
+    readonly: true
+    system: true
+    hidden: true
+indexes:
+  - fields:
+      lockType: 1
+      lockKey: 1
+    options:
+      unique: true
+      partialFilterExpression:
+        releasedAt: null
+  - fields:
+      expiresAt: 1
+    options:
+      expireAfterSeconds: 0
+  - fields:
+      receiptId: 1
+invariants: []
